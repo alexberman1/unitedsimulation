@@ -1,0 +1,328 @@
+{
+  "per_dimension": [
+    {
+      "dimension": "age_bracket",
+      "n_categories": 11,
+      "geopersona": {
+        "cramers_v": 0.3113391099329331,
+        "mean_within_entropy": 1.7198701463036343,
+        "normalized_entropy": 0.717241560052173,
+        "mean_between_tv": 0.521818181818182
+      },
+      "uniform": {
+        "cramers_v": 0.03935849540786031,
+        "mean_within_entropy": 2.389272805260615,
+        "normalized_entropy": 0.9964041517427519,
+        "mean_between_tv": 0.0718181818181818
+      }
+    },
+    {
+      "dimension": "demo_employment_status",
+      "n_categories": 8,
+      "geopersona": {
+        "cramers_v": 0.18101643869217873,
+        "mean_within_entropy": 1.5508358717631117,
+        "normalized_entropy": 0.7457944071417846,
+        "mean_between_tv": 0.272848484848485
+      },
+      "uniform": {
+        "cramers_v": 0.038381041460082886,
+        "mean_within_entropy": 2.073735499794813,
+        "normalized_entropy": 0.997255973889791,
+        "mean_between_tv": 0.05993939393939392
+      }
+    },
+    {
+      "dimension": "demo_ethnicity_broad",
+      "n_categories": 10,
+      "geopersona": {
+        "cramers_v": 0.527584168032891,
+        "mean_within_entropy": 0.7297608452483924,
+        "normalized_entropy": 0.31693110820042963,
+        "mean_between_tv": 0.6954242424242424
+      },
+      "uniform": {
+        "cramers_v": 0.03897039257553979,
+        "mean_within_entropy": 2.295218401205807,
+        "normalized_entropy": 0.9968006864064859,
+        "mean_between_tv": 0.0689090909090909
+      }
+    },
+    {
+      "dimension": "demo_household_income",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.4269142257157733,
+        "mean_within_entropy": 1.1958742586376374,
+        "normalized_entropy": 0.7430384542321408,
+        "mean_between_tv": 0.48151515151515145
+      },
+      "uniform": {
+        "cramers_v": 0.04134856178933278,
+        "mean_within_entropy": 1.6052563820656023,
+        "normalized_entropy": 0.9974018691021302,
+        "mean_between_tv": 0.048787878787878755
+      }
+    },
+    {
+      "dimension": "demo_housing_status",
+      "n_categories": 6,
+      "geopersona": {
+        "cramers_v": 0.30385612080335156,
+        "mean_within_entropy": 1.0958409287295985,
+        "normalized_entropy": 0.6116004673337769,
+        "mean_between_tv": 0.38166666666666665
+      },
+      "uniform": {
+        "cramers_v": 0.04391081854930363,
+        "mean_within_entropy": 1.7868335612263566,
+        "normalized_entropy": 0.9972507983988383,
+        "mean_between_tv": 0.05896969696969695
+      }
+    },
+    {
+      "dimension": "demo_marital_status",
+      "n_categories": 8,
+      "geopersona": {
+        "cramers_v": 0.2501836777584162,
+        "mean_within_entropy": 1.3053232909195438,
+        "normalized_entropy": 0.627727812855496,
+        "mean_between_tv": 0.3111515151515152
+      },
+      "uniform": {
+        "cramers_v": 0.043521822542335935,
+        "mean_within_entropy": 2.072735404497487,
+        "normalized_entropy": 0.9967750297145014,
+        "mean_between_tv": 0.0687878787878788
+      }
+    },
+    {
+      "dimension": "demo_veteran_status",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.0920833402126132,
+        "mean_within_entropy": 0.307880453711296,
+        "normalized_entropy": 0.1912968815588917,
+        "mean_between_tv": 0.03618181818181818
+      },
+      "uniform": {
+        "cramers_v": 0.04602257536991026,
+        "mean_within_entropy": 1.6046177678837694,
+        "normalized_entropy": 0.9970050758012523,
+        "mean_between_tv": 0.0548181818181818
+      }
+    },
+    {
+      "dimension": "domain",
+      "n_categories": 16,
+      "geopersona": {
+        "cramers_v": 0.27939783312317784,
+        "mean_within_entropy": 2.0499048457049533,
+        "normalized_entropy": 0.739346888798198,
+        "mean_between_tv": 0.4734242424242425
+      },
+      "uniform": {
+        "cramers_v": 0.05038153182792987,
+        "mean_within_entropy": 2.7563978677662484,
+        "normalized_entropy": 0.9941603836358198,
+        "mean_between_tv": 0.09733333333333333
+      }
+    },
+    {
+      "dimension": "english_proficiency",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.23034141212460663,
+        "mean_within_entropy": 0.30773498786261294,
+        "normalized_entropy": 0.19120649854531957,
+        "mean_between_tv": 0.12342424242424238
+      },
+      "uniform": {
+        "cramers_v": 0.04119696033536408,
+        "mean_within_entropy": 1.6052961530605296,
+        "normalized_entropy": 0.9974265802106608,
+        "mean_between_tv": 0.0496969696969697
+      }
+    },
+    {
+      "dimension": "gender_identity",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.10094618727013926,
+        "mean_within_entropy": 0.7721436035705835,
+        "normalized_entropy": 0.4797597953951514,
+        "mean_between_tv": 0.12106060606060605
+      },
+      "uniform": {
+        "cramers_v": 0.04447643125115394,
+        "mean_within_entropy": 1.6050633988947014,
+        "normalized_entropy": 0.9972819619162675,
+        "mean_between_tv": 0.05396969696969694
+      }
+    },
+    {
+      "dimension": "health_insurance_status",
+      "n_categories": 4,
+      "geopersona": {
+        "cramers_v": 0.21773871485372043,
+        "mean_within_entropy": 0.54242433379212,
+        "normalized_entropy": 0.39127644820969565,
+        "mean_between_tv": 0.12478787878787877
+      },
+      "uniform": {
+        "cramers_v": 0.043092139648501344,
+        "mean_within_entropy": 1.3821065728042106,
+        "normalized_entropy": 0.9969791492823379,
+        "mean_between_tv": 0.04466666666666667
+      }
+    },
+    {
+      "dimension": "highest_education",
+      "n_categories": 9,
+      "geopersona": {
+        "cramers_v": 0.2825902857605477,
+        "mean_within_entropy": 1.515115981671763,
+        "normalized_entropy": 0.6895589997034335,
+        "mean_between_tv": 0.45633333333333337
+      },
+      "uniform": {
+        "cramers_v": 0.04305239014185724,
+        "mean_within_entropy": 2.1636116691128318,
+        "normalized_entropy": 0.9847021062070324,
+        "mean_between_tv": 0.07151515151515153
+      }
+    },
+    {
+      "dimension": "lstyle_commute_mode",
+      "n_categories": 6,
+      "geopersona": {
+        "cramers_v": 0.4369076892012867,
+        "mean_within_entropy": 0.9396173998625597,
+        "normalized_entropy": 0.524410455755747,
+        "mean_between_tv": 0.4906666666666667
+      },
+      "uniform": {
+        "cramers_v": 0.043675645614801854,
+        "mean_within_entropy": 1.7868120506569243,
+        "normalized_entropy": 0.997238793121455,
+        "mean_between_tv": 0.05854545454545454
+      }
+    },
+    {
+      "dimension": "lstyle_device_ecosystem",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.19706840228438494,
+        "mean_within_entropy": 1.3614825515204696,
+        "normalized_entropy": 0.8459366720530244,
+        "mean_between_tv": 0.1907272727272727
+      },
+      "uniform": {
+        "cramers_v": 0.03621485555552277,
+        "mean_within_entropy": 1.6062868111734183,
+        "normalized_entropy": 0.9980421107044034,
+        "mean_between_tv": 0.04248484848484848
+      }
+    },
+    {
+      "dimension": "lstyle_household_size",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.21198356839846555,
+        "mean_within_entropy": 1.2366007524420997,
+        "normalized_entropy": 0.7683432475949787,
+        "mean_between_tv": 0.23409090909090907
+      },
+      "uniform": {
+        "cramers_v": 0.042651823907848774,
+        "mean_within_entropy": 1.605495277322456,
+        "normalized_entropy": 0.9975503030709141,
+        "mean_between_tv": 0.05048484848484847
+      }
+    },
+    {
+      "dimension": "primary_language",
+      "n_categories": 12,
+      "geopersona": {
+        "cramers_v": 0.3078873291427212,
+        "mean_within_entropy": 0.6388573902134047,
+        "normalized_entropy": 0.25709512679999824,
+        "mean_between_tv": 0.38293939393939397
+      },
+      "uniform": {
+        "cramers_v": 0.044523731699373535,
+        "mean_within_entropy": 2.473237243388556,
+        "normalized_entropy": 0.9953038853993007,
+        "mean_between_tv": 0.08924242424242422
+      }
+    },
+    {
+      "dimension": "socioeconomic_band",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.37984464316397837,
+        "mean_within_entropy": 1.105543032771473,
+        "normalized_entropy": 0.686912507919898,
+        "mean_between_tv": 0.4426666666666665
+      },
+      "uniform": {
+        "cramers_v": 0.041194067335647906,
+        "mean_within_entropy": 1.6058391643588952,
+        "normalized_entropy": 0.997763972100196,
+        "mean_between_tv": 0.04799999999999999
+      }
+    },
+    {
+      "dimension": "urbanicity",
+      "n_categories": 5,
+      "geopersona": {
+        "cramers_v": 0.23594992505909257,
+        "mean_within_entropy": 1.2982405104072041,
+        "normalized_entropy": 0.8066421825764972,
+        "mean_between_tv": 0.278030303030303
+      },
+      "uniform": {
+        "cramers_v": 0.04203425245420886,
+        "mean_within_entropy": 1.605443785864152,
+        "normalized_entropy": 0.9975183096290383,
+        "mean_between_tv": 0.050454545454545446
+      }
+    }
+  ],
+  "summary": {
+    "n_dimensions": 18,
+    "geopersona": {
+      "mean_cramers_v": 0.2763129484183488,
+      "max_cramers_v": 0.527584168032891,
+      "min_cramers_v": 0.0920833402126132,
+      "mean_between_tv": 0.334375420875421,
+      "mean_normalized_entropy": 0.5741177508181463
+    },
+    "uniform": {
+      "mean_cramers_v": 0.04244486319258754,
+      "max_cramers_v": 0.05038153182792987,
+      "min_cramers_v": 0.03621485555552277,
+      "mean_between_tv": 0.06046801346801346,
+      "mean_normalized_entropy": 0.996270063351843
+    },
+    "improvement": {
+      "cramers_v_ratio": 6.509926705726863,
+      "between_tv_ratio": 5.529790077398522
+    }
+  },
+  "block_groups": [
+    "manhattan_ues",
+    "south_bronx",
+    "orange_county_ca",
+    "rural_mississippi",
+    "east_la",
+    "miami_beach",
+    "sf_mission",
+    "detroit_midtown",
+    "college_station_tx",
+    "navajo_nation_az",
+    "seattle_cap_hill",
+    "iowa_farm"
+  ],
+  "n_dimensions": 18
+}

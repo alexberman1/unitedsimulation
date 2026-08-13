@@ -1,0 +1,1604 @@
+{
+  "metadata": {
+    "description": "Mapping from Census ACS table variables to MatrAIx persona dimensions. Each mapping specifies: which Census table provides the empirical distribution, how to convert raw Census counts into sampling probabilities (the geographic prior pi_i(v)), and the value crosswalk that maps Census categories to MatrAIx dimension values.",
+    "mathematical_role": "These mappings define the geographically-conditioned prior pi_i(v|geo) that replaces the uniform prior pi_i(v) in the MatrAIx factorization: p_theta(x_i | x_Pa(i)) propto pi_i(v|geo) * r_i(v; x_Pa(i)) * m_i(v; x_Pa(i)). When geo_block_group_fips is set, pi_i is computed from Census ACS counts; when null, pi_i reverts to uniform.",
+    "census_vintage": "ACS 5-Year Estimates, 2022",
+    "geography_level": "block_group (finest available for most tables)",
+    "probability_conversion_method": "For each Census table, divide the count for each mapped category by the table's universe total to get the sampling probability. When multiple Census categories map to a single MatrAIx value, sum their counts before dividing.",
+    "total_mappings": 15
+  },
+  "mappings": [
+    {
+      "mapping_id": "census_age",
+      "census_table": "B01001",
+      "census_table_title": "Sex by Age",
+      "census_universe": "Total population",
+      "census_geography": "block_group",
+      "target_dimension": "age_bracket",
+      "target_dimension_index": 1,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Sum male + female counts for each age range, divide by B01001_001E (total population). This yields P(age_bracket=v | block_group).",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Under 5",
+          "census_variables": [
+            "B01001_003E",
+            "B01001_027E"
+          ],
+          "census_labels": [
+            "Male: Under 5 years",
+            "Female: Under 5 years"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "5-12",
+          "census_variables": [
+            "B01001_004E",
+            "B01001_005E",
+            "B01001_028E",
+            "B01001_029E"
+          ],
+          "census_labels": [
+            "Male: 5 to 9",
+            "Male: 10 to 14 (partial)",
+            "Female: 5 to 9",
+            "Female: 10 to 14 (partial)"
+          ],
+          "aggregation": "sum",
+          "note": "Census splits at 10-14; use 5-9 fully + proportional split of 10-14 (assign 3/5 of 10-14 to 5-12, 2/5 to 13-17)"
+        },
+        {
+          "matraix_value": "13-17",
+          "census_variables": [
+            "B01001_005E",
+            "B01001_006E",
+            "B01001_029E",
+            "B01001_030E"
+          ],
+          "census_labels": [
+            "Male: 10 to 14 (partial)",
+            "Male: 15 to 17",
+            "Female: 10 to 14 (partial)",
+            "Female: 15 to 17"
+          ],
+          "aggregation": "sum_with_proportional_split",
+          "note": "Use 2/5 of 10-14 counts + full 15-17 counts"
+        },
+        {
+          "matraix_value": "18-24",
+          "census_variables": [
+            "B01001_007E",
+            "B01001_008E",
+            "B01001_009E",
+            "B01001_010E",
+            "B01001_031E",
+            "B01001_032E",
+            "B01001_033E",
+            "B01001_034E"
+          ],
+          "census_labels": [
+            "Male: 18-19",
+            "Male: 20",
+            "Male: 21",
+            "Male: 22-24",
+            "Female: 18-19",
+            "Female: 20",
+            "Female: 21",
+            "Female: 22-24"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "25-34",
+          "census_variables": [
+            "B01001_011E",
+            "B01001_012E",
+            "B01001_035E",
+            "B01001_036E"
+          ],
+          "census_labels": [
+            "Male: 25 to 29",
+            "Male: 30 to 34",
+            "Female: 25 to 29",
+            "Female: 30 to 34"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "35-44",
+          "census_variables": [
+            "B01001_013E",
+            "B01001_014E",
+            "B01001_037E",
+            "B01001_038E"
+          ],
+          "census_labels": [
+            "Male: 35 to 39",
+            "Male: 40 to 44",
+            "Female: 35 to 39",
+            "Female: 40 to 44"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "45-54",
+          "census_variables": [
+            "B01001_015E",
+            "B01001_016E",
+            "B01001_039E",
+            "B01001_040E"
+          ],
+          "census_labels": [
+            "Male: 45 to 49",
+            "Male: 50 to 54",
+            "Female: 45 to 49",
+            "Female: 50 to 54"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "55-64",
+          "census_variables": [
+            "B01001_017E",
+            "B01001_018E",
+            "B01001_019E",
+            "B01001_041E",
+            "B01001_042E",
+            "B01001_043E"
+          ],
+          "census_labels": [
+            "Male: 55-59",
+            "Male: 60-61",
+            "Male: 62-64",
+            "Female: 55-59",
+            "Female: 60-61",
+            "Female: 62-64"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "65-74",
+          "census_variables": [
+            "B01001_020E",
+            "B01001_021E",
+            "B01001_022E",
+            "B01001_044E",
+            "B01001_045E",
+            "B01001_046E"
+          ],
+          "census_labels": [
+            "Male: 65-66",
+            "Male: 67-69",
+            "Male: 70-74",
+            "Female: 65-66",
+            "Female: 67-69",
+            "Female: 70-74"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "75-84",
+          "census_variables": [
+            "B01001_023E",
+            "B01001_024E",
+            "B01001_047E",
+            "B01001_048E"
+          ],
+          "census_labels": [
+            "Male: 75-79",
+            "Male: 80-84",
+            "Female: 75-79",
+            "Female: 80-84"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "85+",
+          "census_variables": [
+            "B01001_025E",
+            "B01001_049E"
+          ],
+          "census_labels": [
+            "Male: 85 years and over",
+            "Female: 85 years and over"
+          ],
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_gender",
+      "census_table": "B01001",
+      "census_table_title": "Sex by Age",
+      "census_universe": "Total population",
+      "census_geography": "block_group",
+      "target_dimension": "gender_identity",
+      "target_dimension_index": 3,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "Census reports biological sex (male/female) only. Use B01001_002E / B01001_001E for male share, B01001_026E / B01001_001E for female share. Gender identity categories beyond Male/Female (Non-binary, Self-described, Prefer not to say) receive a small fixed prior (e.g., 2% combined based on population surveys) and the male/female shares are scaled to absorb the remainder.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Man",
+          "census_variables": [
+            "B01001_002E"
+          ],
+          "census_labels": [
+            "Total male"
+          ],
+          "aggregation": "direct",
+          "adjustment": "Scale by (1 - non_binary_prior) to leave room for non-Census categories"
+        },
+        {
+          "matraix_value": "Woman",
+          "census_variables": [
+            "B01001_026E"
+          ],
+          "census_labels": [
+            "Total female"
+          ],
+          "aggregation": "direct",
+          "adjustment": "Scale by (1 - non_binary_prior) to leave room for non-Census categories"
+        },
+        {
+          "matraix_value": "Non-binary",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "fixed_prior",
+          "fixed_prior": 0.012,
+          "note": "Not in Census. Use nationally-estimated prior from population surveys (approx 1.2%)"
+        },
+        {
+          "matraix_value": "Self-described",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "fixed_prior",
+          "fixed_prior": 0.005,
+          "note": "Not in Census. Residual category."
+        },
+        {
+          "matraix_value": "Prefer not to say",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "fixed_prior",
+          "fixed_prior": 0.003,
+          "note": "Not in Census. Residual category."
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_ethnicity",
+      "census_table": "B03002",
+      "census_table_title": "Hispanic or Latino Origin by Race",
+      "census_universe": "Total population",
+      "census_geography": "block_group",
+      "target_dimension": "demo_ethnicity_broad",
+      "target_dimension_index": 1099,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Use B03002 (cross-tabulation of race x Hispanic origin) to construct a joint distribution. Divide each mapped category count by B03002_001E. This is preferred over B02001 alone because it separates Hispanic from non-Hispanic White.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "White / European",
+          "census_variables": [
+            "B03002_003E"
+          ],
+          "census_labels": [
+            "Not Hispanic: White alone"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Black / African",
+          "census_variables": [
+            "B03002_004E"
+          ],
+          "census_labels": [
+            "Not Hispanic: Black alone"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Hispanic / Latino",
+          "census_variables": [
+            "B03002_012E"
+          ],
+          "census_labels": [
+            "Hispanic or Latino (total)"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "East Asian",
+          "census_variables": [
+            "B03002_006E"
+          ],
+          "census_labels": [
+            "Not Hispanic: Asian alone"
+          ],
+          "aggregation": "direct",
+          "note": "Census 'Asian alone' includes East, South, and Southeast Asian. Use B02015 (Asian Alone by Selected Group) at tract level for finer split if available; otherwise apply national subgroup proportions."
+        },
+        {
+          "matraix_value": "South Asian",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split_of_asian",
+          "note": "Split from B03002_006E (Asian alone) using national proportions: ~30% South Asian of total Asian population. Or use B02015 detailed Asian groups at tract level."
+        },
+        {
+          "matraix_value": "Southeast Asian",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split_of_asian",
+          "note": "Split from B03002_006E using national proportions: ~20% Southeast Asian. Or use B02015."
+        },
+        {
+          "matraix_value": "Middle Eastern",
+          "census_variables": [
+            "B03002_008E"
+          ],
+          "census_labels": [
+            "Not Hispanic: Some other race alone"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Census does not have a MENA category. Many MENA individuals select 'White' or 'Some other race'. Use B04006 (ancestry) at tract level if available, or apply a proportional estimate from national surveys."
+        },
+        {
+          "matraix_value": "Indigenous",
+          "census_variables": [
+            "B03002_005E"
+          ],
+          "census_labels": [
+            "Not Hispanic: American Indian and Alaska Native alone"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Pacific Islander",
+          "census_variables": [
+            "B03002_007E"
+          ],
+          "census_labels": [
+            "Not Hispanic: Native Hawaiian and Other Pacific Islander alone"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Multiracial",
+          "census_variables": [
+            "B03002_009E"
+          ],
+          "census_labels": [
+            "Not Hispanic: Two or more races"
+          ],
+          "aggregation": "direct"
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_education",
+      "census_table": "B15003",
+      "census_table_title": "Educational Attainment for the Population 25 Years and Over",
+      "census_universe": "Population 25 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "highest_education",
+      "target_dimension_index": 13,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Sum Census attainment categories that map to each MatrAIx education level. Divide by B15003_001E. Note: this table covers population 25+; for personas under 25, use the age-based compatibility mask from MatrAIx DAG (highest_education depends on age_bracket).",
+      "value_crosswalk": [
+        {
+          "matraix_value": "No formal",
+          "census_variables": [
+            "B15003_002E"
+          ],
+          "census_labels": [
+            "No schooling completed"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Primary",
+          "census_variables": [
+            "B15003_003E",
+            "B15003_004E",
+            "B15003_005E",
+            "B15003_006E",
+            "B15003_007E",
+            "B15003_008E",
+            "B15003_009E",
+            "B15003_010E",
+            "B15003_011E",
+            "B15003_012E"
+          ],
+          "census_labels": [
+            "Nursery school through 8th grade"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Secondary",
+          "census_variables": [
+            "B15003_013E",
+            "B15003_014E",
+            "B15003_015E",
+            "B15003_016E",
+            "B15003_017E",
+            "B15003_018E"
+          ],
+          "census_labels": [
+            "9th grade through GED/alternative credential"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Vocational / cert",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split",
+          "note": "Census B15003 does not have a separate vocational/certificate category. Allocate a fraction of 'Some college, less than 1 year' (B15003_019E) to this category based on national estimates (~40% of some-college-<1yr are certificate programs)."
+        },
+        {
+          "matraix_value": "Some college",
+          "census_variables": [
+            "B15003_019E",
+            "B15003_020E"
+          ],
+          "census_labels": [
+            "Some college, less than 1 year",
+            "Some college, 1 or more years, no degree"
+          ],
+          "aggregation": "sum",
+          "note": "Reduced by vocational/cert split from B15003_019E"
+        },
+        {
+          "matraix_value": "Associate's",
+          "census_variables": [
+            "B15003_021E"
+          ],
+          "census_labels": [
+            "Associate's degree"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Bachelor's",
+          "census_variables": [
+            "B15003_022E"
+          ],
+          "census_labels": [
+            "Bachelor's degree"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Master's",
+          "census_variables": [
+            "B15003_023E"
+          ],
+          "census_labels": [
+            "Master's degree"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Doctorate",
+          "census_variables": [
+            "B15003_024E",
+            "B15003_025E"
+          ],
+          "census_labels": [
+            "Professional school degree",
+            "Doctorate degree"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Postdoc",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split",
+          "note": "Census does not distinguish postdoc from doctorate. Apply a national fraction (~5% of doctorate holders are active postdocs) to the doctorate count."
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_income",
+      "census_table": "B19001",
+      "census_table_title": "Household Income in the Past 12 Months",
+      "census_universe": "Households",
+      "census_geography": "block_group",
+      "target_dimension": "socioeconomic_band",
+      "target_dimension_index": 5,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Sum household counts in income brackets that map to each socioeconomic band. Divide by B19001_001E. Band thresholds are approximate and should be adjusted for regional cost of living using BLS Regional Price Parities if available.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Low income",
+          "census_variables": [
+            "B19001_002E",
+            "B19001_003E",
+            "B19001_004E",
+            "B19001_005E",
+            "B19001_006E"
+          ],
+          "census_labels": [
+            "Less than $10,000 through $29,999"
+          ],
+          "aggregation": "sum",
+          "income_range": "<$30,000"
+        },
+        {
+          "matraix_value": "Lower-middle",
+          "census_variables": [
+            "B19001_007E",
+            "B19001_008E",
+            "B19001_009E",
+            "B19001_010E"
+          ],
+          "census_labels": [
+            "$30,000 to $49,999"
+          ],
+          "aggregation": "sum",
+          "income_range": "$30,000-$49,999"
+        },
+        {
+          "matraix_value": "Middle",
+          "census_variables": [
+            "B19001_011E",
+            "B19001_012E",
+            "B19001_013E"
+          ],
+          "census_labels": [
+            "$50,000 to $99,999"
+          ],
+          "aggregation": "sum",
+          "income_range": "$50,000-$99,999"
+        },
+        {
+          "matraix_value": "Upper-middle",
+          "census_variables": [
+            "B19001_014E",
+            "B19001_015E",
+            "B19001_016E"
+          ],
+          "census_labels": [
+            "$100,000 to $199,999"
+          ],
+          "aggregation": "sum",
+          "income_range": "$100,000-$199,999"
+        },
+        {
+          "matraix_value": "High income",
+          "census_variables": [
+            "B19001_017E"
+          ],
+          "census_labels": [
+            "$200,000 or more"
+          ],
+          "aggregation": "direct",
+          "income_range": "$200,000+"
+        }
+      ],
+      "also_conditions": {
+        "target_dimension": "demo_household_income",
+        "target_dimension_index": 1092,
+        "crosswalk": [
+          {
+            "matraix_value": "<$25k",
+            "census_variables": [
+              "B19001_002E",
+              "B19001_003E",
+              "B19001_004E",
+              "B19001_005E"
+            ]
+          },
+          {
+            "matraix_value": "$25k-50k",
+            "census_variables": [
+              "B19001_006E",
+              "B19001_007E",
+              "B19001_008E",
+              "B19001_009E",
+              "B19001_010E"
+            ]
+          },
+          {
+            "matraix_value": "$50k-100k",
+            "census_variables": [
+              "B19001_011E",
+              "B19001_012E",
+              "B19001_013E"
+            ]
+          },
+          {
+            "matraix_value": "$100k-200k",
+            "census_variables": [
+              "B19001_014E",
+              "B19001_015E",
+              "B19001_016E"
+            ]
+          },
+          {
+            "matraix_value": "$200k+",
+            "census_variables": [
+              "B19001_017E"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mapping_id": "census_employment",
+      "census_table": "B23025",
+      "census_table_title": "Employment Status for the Population 16 Years and Over",
+      "census_universe": "Population 16 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "demo_employment_status",
+      "target_dimension_index": 1093,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Map Census employment categories to MatrAIx values. Divide counts by B23025_001E. Note: Census does not distinguish full-time from part-time, or self-employed from wage-employed, at the block group summary level. Use B23022 (Sex by Work Status) or national CPS ratios to split employed into full-time/part-time/self-employed.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Full-time",
+          "census_variables": [
+            "B23025_004E"
+          ],
+          "census_labels": [
+            "Employed"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Apply national CPS ratio: ~78% of employed are full-time wage/salary workers"
+        },
+        {
+          "matraix_value": "Part-time",
+          "census_variables": [
+            "B23025_004E"
+          ],
+          "census_labels": [
+            "Employed"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Apply national CPS ratio: ~14% of employed are part-time"
+        },
+        {
+          "matraix_value": "Self-employed",
+          "census_variables": [
+            "B23025_004E"
+          ],
+          "census_labels": [
+            "Employed"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Apply national CPS ratio: ~6% of employed are self-employed (incorporated + unincorporated)"
+        },
+        {
+          "matraix_value": "Gig / freelance",
+          "census_variables": [
+            "B23025_004E"
+          ],
+          "census_labels": [
+            "Employed"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Apply national estimate: ~2% of employed are primarily gig/freelance workers"
+        },
+        {
+          "matraix_value": "Student",
+          "census_variables": [
+            "B23025_007E"
+          ],
+          "census_labels": [
+            "Not in labor force"
+          ],
+          "aggregation": "proportional_split",
+          "note": "A fraction of 'Not in labor force' are students. Cross-reference with B14001 (school enrollment) to estimate student share."
+        },
+        {
+          "matraix_value": "Unemployed",
+          "census_variables": [
+            "B23025_005E"
+          ],
+          "census_labels": [
+            "Unemployed"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Retired",
+          "census_variables": [
+            "B23025_007E"
+          ],
+          "census_labels": [
+            "Not in labor force"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Cross-reference with age distribution (B01001) to estimate retired fraction of not-in-labor-force population (persons 65+)."
+        },
+        {
+          "matraix_value": "Homemaker",
+          "census_variables": [
+            "B23025_007E"
+          ],
+          "census_labels": [
+            "Not in labor force"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Remaining not-in-labor-force population after removing students and retirees."
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_industry",
+      "census_table": "C24030",
+      "census_table_title": "Sex by Industry for the Civilian Employed Population 16 Years and Over",
+      "census_universe": "Civilian employed population 16 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "domain",
+      "target_dimension_index": 10,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "Sum male + female counts for each industry sector. Divide by C24030_001E. Map Census NAICS-based industry sectors to MatrAIx domain values. Census industry categories do not map 1:1 to MatrAIx domains, so some domains aggregate multiple Census industries and some Census industries split across MatrAIx domains.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Software & AI",
+          "census_variables": [
+            "C24030_013E",
+            "C24030_041E"
+          ],
+          "census_labels": [
+            "Male: Information",
+            "Female: Information (corresponding variable)"
+          ],
+          "aggregation": "sum",
+          "note": "Census 'Information' sector includes software, data processing, telecom. Also draw from Professional/Scientific sector."
+        },
+        {
+          "matraix_value": "Healthcare & Medicine",
+          "census_variables": [
+            "C24030_020E",
+            "C24030_048E"
+          ],
+          "census_labels": [
+            "Male: Educational services, health care and social assistance",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Split the combined education+healthcare Census category. Nationally ~65% is healthcare, ~35% education."
+        },
+        {
+          "matraix_value": "Education",
+          "census_variables": [
+            "C24030_020E",
+            "C24030_048E"
+          ],
+          "census_labels": [
+            "Male: Educational services, health care and social assistance",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "~35% of the combined education+healthcare Census category."
+        },
+        {
+          "matraix_value": "Finance & Economics",
+          "census_variables": [
+            "C24030_014E",
+            "C24030_042E"
+          ],
+          "census_labels": [
+            "Male: Finance and insurance, and real estate",
+            "Female: corresponding"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Engineering",
+          "census_variables": [
+            "C24030_017E",
+            "C24030_045E"
+          ],
+          "census_labels": [
+            "Male: Professional, scientific, management, administrative",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Subset of Professional/Scientific sector. Apply SOC-based occupation splits."
+        },
+        {
+          "matraix_value": "Manufacturing",
+          "census_variables": [
+            "C24030_007E",
+            "C24030_035E"
+          ],
+          "census_labels": [
+            "Male: Manufacturing",
+            "Female: Manufacturing"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Business & Management",
+          "census_variables": [
+            "C24030_017E",
+            "C24030_045E"
+          ],
+          "census_labels": [
+            "Male: Professional, scientific, management, administrative",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Management/administrative subset of Professional/Scientific sector."
+        },
+        {
+          "matraix_value": "Agriculture",
+          "census_variables": [
+            "C24030_003E",
+            "C24030_031E"
+          ],
+          "census_labels": [
+            "Male: Agriculture, forestry, fishing and hunting, and mining",
+            "Female: corresponding"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Hospitality",
+          "census_variables": [
+            "C24030_023E",
+            "C24030_051E"
+          ],
+          "census_labels": [
+            "Male: Arts, entertainment, recreation, accommodation, food services",
+            "Female: corresponding"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Skilled Trades",
+          "census_variables": [
+            "C24030_006E",
+            "C24030_034E"
+          ],
+          "census_labels": [
+            "Male: Construction",
+            "Female: Construction"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Public Sector",
+          "census_variables": [
+            "C24030_027E",
+            "C24030_055E"
+          ],
+          "census_labels": [
+            "Male: Public administration",
+            "Female: Public administration"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Law & Policy",
+          "census_variables": [
+            "C24030_017E",
+            "C24030_045E"
+          ],
+          "census_labels": [
+            "Male: Professional, scientific, management, administrative",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Legal services subset. Apply SOC-based occupation splits."
+        },
+        {
+          "matraix_value": "Natural Sciences",
+          "census_variables": [
+            "C24030_017E",
+            "C24030_045E"
+          ],
+          "census_labels": [
+            "Male: Professional, scientific, management, administrative",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Scientific research subset."
+        },
+        {
+          "matraix_value": "Social Sciences",
+          "census_variables": [
+            "C24030_020E",
+            "C24030_048E"
+          ],
+          "census_labels": [
+            "Male: Educational services, health care and social assistance",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Social assistance subset."
+        },
+        {
+          "matraix_value": "Arts & Humanities",
+          "census_variables": [
+            "C24030_023E",
+            "C24030_051E"
+          ],
+          "census_labels": [
+            "Male: Arts, entertainment, recreation, accommodation, food services",
+            "Female: corresponding"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Arts/entertainment subset."
+        },
+        {
+          "matraix_value": "Media & Journalism",
+          "census_variables": [
+            "C24030_013E",
+            "C24030_041E"
+          ],
+          "census_labels": [
+            "Male: Information",
+            "Female: Information"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Media/publishing subset of Information sector."
+        }
+      ],
+      "also_conditions_industry_dims": {
+        "note": "The C24030 distribution also provides soft priors for the 50 ind_* binary industry familiarity dimensions. For each ind_* dimension, if the corresponding Census industry sector has >5% employment share in the block group, boost the 'Familiar'/'Proficient' prior for that industry dimension."
+      }
+    },
+    {
+      "mapping_id": "census_commute",
+      "census_table": "B08301",
+      "census_table_title": "Means of Transportation to Work",
+      "census_universe": "Workers 16 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "lstyle_commute_mode",
+      "target_dimension_index": 795,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Divide each transportation mode count by B08301_001E (total workers).",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Car",
+          "census_variables": [
+            "B08301_002E"
+          ],
+          "census_labels": [
+            "Car, truck, or van (includes drove alone + carpooled)"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Public transit",
+          "census_variables": [
+            "B08301_010E"
+          ],
+          "census_labels": [
+            "Public transportation (excluding taxicab)"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Bike",
+          "census_variables": [
+            "B08301_018E"
+          ],
+          "census_labels": [
+            "Bicycle"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Walk",
+          "census_variables": [
+            "B08301_019E"
+          ],
+          "census_labels": [
+            "Walked"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Remote",
+          "census_variables": [
+            "B08301_021E"
+          ],
+          "census_labels": [
+            "Worked from home"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Rideshare",
+          "census_variables": [
+            "B08301_016E",
+            "B08301_017E",
+            "B08301_020E"
+          ],
+          "census_labels": [
+            "Taxicab",
+            "Motorcycle",
+            "Other means"
+          ],
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_language",
+      "census_table": "B16001",
+      "census_table_title": "Language Spoken at Home by Ability to Speak English",
+      "census_universe": "Population 5 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "primary_language",
+      "target_dimension_index": 6,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Divide each language group count by B16001_001E. Census language groups are broader than MatrAIx language values; apply proportional splits using national ACS PUMS microdata for detailed language distributions within Census groups.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "English",
+          "census_variables": [
+            "B16001_002E"
+          ],
+          "census_labels": [
+            "Speak only English"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Spanish",
+          "census_variables": [
+            "B16001_003E"
+          ],
+          "census_labels": [
+            "Spanish"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Mandarin",
+          "census_variables": [
+            "B16001_021E"
+          ],
+          "census_labels": [
+            "Chinese (incl. Mandarin, Cantonese)"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Census combines Mandarin + Cantonese + other Chinese. Nationally ~70% Mandarin."
+        },
+        {
+          "matraix_value": "Hindi",
+          "census_variables": [
+            "B16001_015E"
+          ],
+          "census_labels": [
+            "Other Indo-European languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Hindi is within 'Other Indo-European'. Apply ACS PUMS national proportions."
+        },
+        {
+          "matraix_value": "Arabic",
+          "census_variables": [
+            "B16001_033E"
+          ],
+          "census_labels": [
+            "Arabic"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "French",
+          "census_variables": [
+            "B16001_006E"
+          ],
+          "census_labels": [
+            "French, Haitian, or Cajun"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Includes Haitian Creole. Nationally ~55% French, ~40% Haitian Creole."
+        },
+        {
+          "matraix_value": "Portuguese",
+          "census_variables": [
+            "B16001_015E"
+          ],
+          "census_labels": [
+            "Other Indo-European languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Portuguese is within 'Other Indo-European'. Apply proportional split."
+        },
+        {
+          "matraix_value": "Bengali",
+          "census_variables": [
+            "B16001_015E"
+          ],
+          "census_labels": [
+            "Other Indo-European languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Bengali is within 'Other Indo-European'. Apply proportional split."
+        },
+        {
+          "matraix_value": "Russian",
+          "census_variables": [
+            "B16001_012E"
+          ],
+          "census_labels": [
+            "Russian, Polish, or other Slavic languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Nationally ~45% Russian within this Census group."
+        },
+        {
+          "matraix_value": "Japanese",
+          "census_variables": [
+            "B16001_030E"
+          ],
+          "census_labels": [
+            "Other Asian and Pacific Island languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Japanese is within broader Asian languages group."
+        },
+        {
+          "matraix_value": "German",
+          "census_variables": [
+            "B16001_009E"
+          ],
+          "census_labels": [
+            "German or other West Germanic languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Nationally ~60% German within this Census group."
+        },
+        {
+          "matraix_value": "Swahili",
+          "census_variables": [
+            "B16001_036E"
+          ],
+          "census_labels": [
+            "Other and unspecified languages"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Swahili falls in 'Other languages'. Very small share nationally."
+        }
+      ],
+      "also_conditions": {
+        "target_dimension": "english_proficiency",
+        "target_dimension_index": 7,
+        "method": "For personas whose primary_language is not English, use the English proficiency sub-variables within each language group. Census reports 'speaks English very well' vs 'less than very well'. Map: speaks-English-only -> Native; very-well -> Fluent (C1-C2); less-than-very-well split into Intermediate/Basic/None using national PUMS distributions.",
+        "crosswalk": [
+          {
+            "matraix_value": "Native",
+            "condition": "primary_language == English"
+          },
+          {
+            "matraix_value": "Fluent (C1-C2)",
+            "census_indicator": "Speaks English 'very well'"
+          },
+          {
+            "matraix_value": "Intermediate (B1-B2)",
+            "census_indicator": "Speaks English less than 'very well' (upper half)"
+          },
+          {
+            "matraix_value": "Basic (A1-A2)",
+            "census_indicator": "Speaks English less than 'very well' (lower half)"
+          },
+          {
+            "matraix_value": "None",
+            "census_indicator": "Extreme low proficiency (small residual)"
+          }
+        ]
+      },
+      "also_conditions_lang_dims": {
+        "note": "The B16001 distribution also provides soft priors for the 54 lang_* proficiency dimensions. If a language has >1% speakers in the block group, boost the proficiency prior for the corresponding lang_* dimension above its default 'None' value."
+      }
+    },
+    {
+      "mapping_id": "census_housing_tenure",
+      "census_table": "B25003",
+      "census_table_title": "Tenure",
+      "census_universe": "Occupied housing units",
+      "census_geography": "block_group",
+      "target_dimension": "demo_housing_status",
+      "target_dimension_index": 1094,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Divide owner/renter counts by B25003_001E (total occupied units). Cross-reference with B25024 (Units in Structure) for housing type and B25081 (Mortgage Status) to split owners into 'Own outright' vs 'Mortgage'.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Own outright",
+          "census_variables": [
+            "B25081_009E"
+          ],
+          "census_labels": [
+            "Not mortgaged"
+          ],
+          "aggregation": "direct",
+          "secondary_table": "B25081"
+        },
+        {
+          "matraix_value": "Mortgage",
+          "census_variables": [
+            "B25081_002E"
+          ],
+          "census_labels": [
+            "With a mortgage, contract to purchase, or similar debt"
+          ],
+          "aggregation": "direct",
+          "secondary_table": "B25081"
+        },
+        {
+          "matraix_value": "Renting",
+          "census_variables": [
+            "B25003_003E"
+          ],
+          "census_labels": [
+            "Renter-occupied"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Living with family",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "derived",
+          "note": "Not directly in Census tenure table. Estimate from B09021 (Living Arrangements) - 'Child of householder' category for adults 18+."
+        },
+        {
+          "matraix_value": "Shared housing",
+          "census_variables": [
+            "B11001_009E"
+          ],
+          "census_labels": [
+            "Householder not living alone (nonfamily)"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Nonfamily roommate households as proxy."
+        },
+        {
+          "matraix_value": "Temporary / transitional",
+          "census_variables": [
+            "B09019_026E"
+          ],
+          "census_labels": [
+            "In group quarters"
+          ],
+          "aggregation": "proportional_split",
+          "note": "Group quarters population (dorms, shelters, etc.) as proxy."
+        }
+      ],
+      "supplementary_housing_type_mapping": {
+        "census_table": "B25024",
+        "note": "B25024 (Units in Structure) does not have a direct MatrAIx dimension target but influences persona narrative. Map: 1-detached -> Single family home, 2-4 units -> Duplex/Townhouse, 5-49 -> Apartment, 50+ -> High-rise, Mobile home -> Mobile home."
+      }
+    },
+    {
+      "mapping_id": "census_marital_status",
+      "census_table": "B12001",
+      "census_table_title": "Sex by Marital Status for the Population 15 Years and Over",
+      "census_universe": "Population 15 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "demo_marital_status",
+      "target_dimension_index": 1090,
+      "conditioning_type": "prior_replacement",
+      "probability_method": "Sum male + female counts for each marital status. Divide by B12001_001E.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Single",
+          "census_variables": [
+            "B12001_002E",
+            "B12001_011E"
+          ],
+          "census_labels": [
+            "Male: Never married",
+            "Female: Never married"
+          ],
+          "aggregation": "sum",
+          "note": "Also feeds 'In a relationship' and 'Engaged' via proportional split from never-married. Census does not track non-marital relationships."
+        },
+        {
+          "matraix_value": "In a relationship",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split",
+          "note": "Census does not track non-marital relationships. Apply national estimate: ~30% of never-married adults 18+ are in relationships."
+        },
+        {
+          "matraix_value": "Engaged",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "proportional_split",
+          "note": "Census does not track engagement. Apply national estimate: ~3% of never-married adults."
+        },
+        {
+          "matraix_value": "Married",
+          "census_variables": [
+            "B12001_004E",
+            "B12001_013E"
+          ],
+          "census_labels": [
+            "Male: Now married, spouse present",
+            "Female: Now married, spouse present"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Domestic partnership",
+          "census_variables": [
+            "B12001_007E",
+            "B12001_016E"
+          ],
+          "census_labels": [
+            "Male: spouse absent, other",
+            "Female: spouse absent, other"
+          ],
+          "aggregation": "sum",
+          "note": "Census 'married, spouse absent (other)' used as proxy; also includes unmarried partner households from B11001."
+        },
+        {
+          "matraix_value": "Separated",
+          "census_variables": [
+            "B12001_006E",
+            "B12001_015E"
+          ],
+          "census_labels": [
+            "Male: Separated",
+            "Female: Separated"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Divorced",
+          "census_variables": [
+            "B12001_009E",
+            "B12001_018E"
+          ],
+          "census_labels": [
+            "Male: Divorced",
+            "Female: Divorced"
+          ],
+          "aggregation": "sum"
+        },
+        {
+          "matraix_value": "Widowed",
+          "census_variables": [
+            "B12001_008E",
+            "B12001_017E"
+          ],
+          "census_labels": [
+            "Male: Widowed",
+            "Female: Widowed"
+          ],
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_health_insurance",
+      "census_table": "B27001",
+      "census_table_title": "Health Insurance Coverage Status by Sex by Age",
+      "census_universe": "Civilian noninstitutionalized population",
+      "census_geography": "block_group",
+      "target_dimension": "health_insurance_status",
+      "target_dimension_index": 878,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "B27001 gives insured vs. uninsured rates. For insurance TYPE detail (Comprehensive vs. Basic vs. Minimal), use B27010 (Types of Health Insurance by Age) which distinguishes employer-based, direct-purchase, Medicare, Medicaid. Map: Employer-based or Medicare -> Comprehensive; Direct-purchase -> Basic or Comprehensive depending on plan; Medicaid -> Basic; Uninsured -> Uninsured; Minimal is a residual category.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Comprehensive",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "derived_from_B27010",
+          "note": "Sum employer-based-only + Medicare-only + employer+Medicare combinations from B27010. These typically indicate comprehensive coverage."
+        },
+        {
+          "matraix_value": "Basic",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "derived_from_B27010",
+          "note": "Sum Medicaid/means-tested-only + direct-purchase-only from B27010."
+        },
+        {
+          "matraix_value": "Minimal",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "derived_from_B27010",
+          "note": "Residual insured population with non-standard coverage types."
+        },
+        {
+          "matraix_value": "Uninsured",
+          "census_variables": [
+            "B27010_016E",
+            "B27010_032E",
+            "B27010_049E",
+            "B27010_065E"
+          ],
+          "census_labels": [
+            "No health insurance by age group"
+          ],
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_veteran",
+      "census_table": "B21001",
+      "census_table_title": "Sex by Age by Veteran Status for the Civilian Population 18 Years and Over",
+      "census_universe": "Civilian population 18 years and over",
+      "census_geography": "block_group",
+      "target_dimension": "demo_veteran_status",
+      "target_dimension_index": 1101,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "B21001_002E (veteran total) / B21001_001E (total civilian 18+) gives veteran share. Census only reports veteran vs. non-veteran; Active duty and Reserve/Guard are not in ACS civilian population tables. Use national DoD ratios to split military-affiliated population.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Civilian",
+          "census_variables": [
+            "B21001_001E"
+          ],
+          "census_labels": [
+            "Total civilian 18+"
+          ],
+          "aggregation": "subtract_veterans",
+          "note": "Total minus veteran count minus estimated active duty/reserve."
+        },
+        {
+          "matraix_value": "Active duty",
+          "census_variables": [
+            "B23025_006E"
+          ],
+          "census_labels": [
+            "Armed Forces (from employment status table)"
+          ],
+          "aggregation": "direct",
+          "note": "B23025 reports Armed Forces separately from civilian labor force."
+        },
+        {
+          "matraix_value": "Reserve / guard",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "fixed_prior",
+          "fixed_prior_method": "Apply national Reserve/Guard ratio to active duty count (~1.5x active duty).",
+          "note": "Not separately reported in ACS."
+        },
+        {
+          "matraix_value": "Veteran",
+          "census_variables": [
+            "B21001_002E"
+          ],
+          "census_labels": [
+            "Veteran"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "Military family",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "derived",
+          "note": "Not in Census. Estimate from veteran/active duty presence + household composition. Apply national ratio (~2.5 family members per service member)."
+        }
+      ]
+    },
+    {
+      "mapping_id": "census_technology",
+      "census_table": "B28001",
+      "census_table_title": "Types of Computers in Household",
+      "census_universe": "Households",
+      "census_geography": "block_group",
+      "target_dimension": "lstyle_device_ecosystem",
+      "target_dimension_index": 814,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "B28001 reports device types (desktop/laptop, smartphone, tablet) but not OS ecosystem (Apple vs Android vs Windows). Use the device-type distribution as a soft signal: smartphone-only households skew more Android; desktop+laptop households correlate more with Apple/Windows. Cross-reference with B28002 (internet types) and geo_broadband_mbps for digital divide adjustments.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Apple",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "estimated_from_income_device",
+          "note": "No Census data on OS. Estimate Apple share from income distribution (B19001) and device ownership patterns. Higher income + multiple device types correlates with higher Apple share."
+        },
+        {
+          "matraix_value": "Android/Google",
+          "census_variables": [
+            "B28001_006E"
+          ],
+          "census_labels": [
+            "Smartphone with no other type of computing device"
+          ],
+          "aggregation": "proxy",
+          "note": "Smartphone-only households are a proxy for Android-dominant households (nationally ~70% of smartphone-only are Android)."
+        },
+        {
+          "matraix_value": "Windows",
+          "census_variables": [
+            "B28001_004E"
+          ],
+          "census_labels": [
+            "Desktop or laptop with no other type of computing device"
+          ],
+          "aggregation": "proxy",
+          "note": "Desktop/laptop-only households skew Windows (~75% nationally)."
+        },
+        {
+          "matraix_value": "Mixed",
+          "census_variables": [
+            "B28001_002E"
+          ],
+          "census_labels": [
+            "Has one or more types of computing devices"
+          ],
+          "aggregation": "proxy",
+          "note": "Multi-device households more likely mixed ecosystem."
+        },
+        {
+          "matraix_value": "Linux",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "fixed_prior",
+          "fixed_prior": 0.02,
+          "note": "Not in Census. Apply fixed national estimate (~2% desktop market share)."
+        }
+      ],
+      "supplementary_internet_mapping": {
+        "census_table": "B28002",
+        "note": "B28002 (Internet Subscriptions) provides additional signal: No internet access -> lower tech adoption priors; broadband -> higher tech adoption; cellular-only -> mobile-first ecosystem."
+      }
+    },
+    {
+      "mapping_id": "census_household_size",
+      "census_table": "B11001",
+      "census_table_title": "Household Type (Including Living Alone)",
+      "census_universe": "Households",
+      "census_geography": "block_group",
+      "target_dimension": "lstyle_household_size",
+      "target_dimension_index": 797,
+      "conditioning_type": "prior_adjustment",
+      "probability_method": "B11001 provides household type (family vs. nonfamily, living alone vs. not). For actual size counts, use B11016 (Household Type by Household Size). Divide each size category count by total households.",
+      "value_crosswalk": [
+        {
+          "matraix_value": "Lives alone",
+          "census_variables": [
+            "B11001_008E"
+          ],
+          "census_labels": [
+            "Householder living alone"
+          ],
+          "aggregation": "direct"
+        },
+        {
+          "matraix_value": "2 people",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "from_B11016",
+          "note": "Use B11016 2-person household count if available at block group level."
+        },
+        {
+          "matraix_value": "3-4 people",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "from_B11016",
+          "note": "Sum 3-person + 4-person household counts from B11016."
+        },
+        {
+          "matraix_value": "5+ people",
+          "census_variables": [],
+          "census_labels": [],
+          "aggregation": "from_B11016",
+          "note": "Sum 5-person + 6-person + 7+ person household counts from B11016."
+        },
+        {
+          "matraix_value": "Communal",
+          "census_variables": [
+            "B09019_026E"
+          ],
+          "census_labels": [
+            "In group quarters"
+          ],
+          "aggregation": "proportional",
+          "note": "Group quarters population as fraction of total population. Includes institutional (prisons, nursing homes) and non-institutional (dorms, military barracks)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "metadata": {
+    "schema_version": "2.0-geopersona",
+    "base_schema": "MatrAIx v1.0",
+    "base_dimensions": 1290,
+    "geographic_dimensions_added": 15,
+    "total_dimensions": 1305,
+    "description": "GeoPersona extended schema. Inherits all 1,290 MatrAIx dimensions and adds 15 geographic dimensions grounded in Census, EPA, USDA, FCC, FEMA, and Opportunity Atlas data sources. The geographic dimensions enable Census-conditioned sampling that replaces MatrAIx's uniform prior on geographically-sensitive dimensions with empirical block-group-level distributions.",
+    "design_principles": [
+      "INHERIT: All 1,290 MatrAIx dimensions preserved with identical IDs, values, and metadata",
+      "EXTEND: 15 new geo_* dimensions added at indices 1291-1305",
+      "GROUND: Census ACS distributions replace uniform priors for demographically-sensitive dimensions",
+      "DAG: geo_block_group_fips serves as root node for geographic conditioning, adding 20+ edges vs MatrAIx's 5",
+      "SUPERSET: The GeoPersona schema is a strict superset - any valid MatrAIx persona is also a valid GeoPersona"
+    ],
+    "new_categories_added": [
+      "Geographic: Location",
+      "Geographic: Administrative",
+      "Geographic: Context",
+      "Geographic: Environment"
+    ],
+    "backward_compatibility": "Full. Setting geo_block_group_fips=null disables geographic conditioning and reverts to MatrAIx uniform sampling."
+  },
+  "group_summary": {
+    "Background": 253,
+    "Capability": 331,
+    "Psychology": 210,
+    "Behavior and Interaction": 124,
+    "Lifestyle and Health": 387
+  },
+  "geographic_dimensions": [
+    {
+      "id": "geo_address",
+      "label": "Street address",
+      "category": "Geographic: Location",
+      "top_level_group": "Background",
+      "description": "Street address of the persona's residence. Generated via geocoding from block group centroid or address-level placement.",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1291,
+      "phrase": "lives at {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "geocoded_from_block_group",
+      "geographic_level": "address"
+    },
+    {
+      "id": "geo_latitude",
+      "label": "Latitude",
+      "category": "Geographic: Location",
+      "top_level_group": "Background",
+      "description": "Latitude coordinate of persona's residence.",
+      "value_type": "float",
+      "values": null,
+      "value_count": null,
+      "index": 1292,
+      "phrase": "at latitude {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "geocoded_from_block_group",
+      "geographic_level": "address"
+    },
+    {
+      "id": "geo_longitude",
+      "label": "Longitude",
+      "category": "Geographic: Location",
+      "top_level_group": "Background",
+      "description": "Longitude coordinate of persona's residence.",
+      "value_type": "float",
+      "values": null,
+      "value_count": null,
+      "index": 1293,
+      "phrase": "at longitude {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "geocoded_from_block_group",
+      "geographic_level": "address"
+    },
+    {
+      "id": "geo_block_group_fips",
+      "label": "Census block group FIPS",
+      "category": "Geographic: Administrative",
+      "top_level_group": "Background",
+      "description": "12-digit FIPS code identifying the Census block group. Root node for all geographic conditioning in the DAG. Format: SS-CCC-TTTTTT-B (state-county-tract-block group).",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1294,
+      "phrase": "residing in block group {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "census_tiger",
+      "geographic_level": "block_group",
+      "dag_role": "root_geographic_node"
+    },
+    {
+      "id": "geo_tract_fips",
+      "label": "Census tract FIPS",
+      "category": "Geographic: Administrative",
+      "top_level_group": "Background",
+      "description": "11-digit FIPS code identifying the Census tract. Derived from block group FIPS (first 11 digits).",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1295,
+      "phrase": "in Census tract {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "derived_from_geo_block_group_fips",
+      "geographic_level": "tract"
+    },
+    {
+      "id": "geo_county_fips",
+      "label": "County FIPS",
+      "category": "Geographic: Administrative",
+      "top_level_group": "Background",
+      "description": "5-digit FIPS code identifying the county. Derived from block group FIPS (first 5 digits).",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1296,
+      "phrase": "in county {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "derived_from_geo_block_group_fips",
+      "geographic_level": "county"
+    },
+    {
+      "id": "geo_state_fips",
+      "label": "State FIPS",
+      "category": "Geographic: Administrative",
+      "top_level_group": "Background",
+      "description": "2-digit FIPS code identifying the state. Derived from block group FIPS (first 2 digits).",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1297,
+      "phrase": "in state {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "derived_from_geo_block_group_fips",
+      "geographic_level": "state"
+    },
+    {
+      "id": "geo_cbsa_code",
+      "label": "CBSA code",
+      "category": "Geographic: Administrative",
+      "top_level_group": "Background",
+      "description": "Core-Based Statistical Area (CBSA) code identifying the metropolitan or micropolitan statistical area. Looked up from county FIPS via Census delineation files.",
+      "value_type": "string",
+      "values": null,
+      "value_count": null,
+      "index": 1298,
+      "phrase": "in metro area {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "census_delineation_file",
+      "geographic_level": "cbsa"
+    },
+    {
+      "id": "geo_urban_rural",
+      "label": "Urban-rural classification",
+      "category": "Geographic: Context",
+      "top_level_group": "Background",
+      "description": "Urban-rural classification derived from USDA Rural-Urban Continuum Codes (RUCC) mapped to four tiers. Conditions the MatrAIx 'urbanicity' dimension with empirical grounding.",
+      "value_type": "categorical",
+      "values": [
+        "Urban",
+        "Suburban",
+        "Rural",
+        "Remote"
+      ],
+      "value_count": 4,
+      "index": 1299,
+      "phrase": "in a {value} area",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "usda_rucc",
+      "geographic_level": "county",
+      "conditions_matraix_dim": "urbanicity",
+      "crosswalk_to_matraix": {
+        "Urban": [
+          "Dense urban"
+        ],
+        "Suburban": [
+          "Suburban",
+          "Small town"
+        ],
+        "Rural": [
+          "Rural"
+        ],
+        "Remote": [
+          "Nomadic / remote",
+          "Rural"
+        ]
+      }
+    },
+    {
+      "id": "geo_walkability_index",
+      "label": "Walkability index",
+      "category": "Geographic: Context",
+      "top_level_group": "Background",
+      "description": "EPA Smart Location Database National Walkability Index (1-20 scale). Measures walkability of the block group based on intersection density, proximity to transit, and land use diversity.",
+      "value_type": "float",
+      "values": null,
+      "value_count": null,
+      "value_range": {
+        "min": 1,
+        "max": 20
+      },
+      "index": 1300,
+      "phrase": "in an area with walkability score {value}",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "epa_smart_location",
+      "geographic_level": "block_group"
+    },
+    {
+      "id": "geo_food_desert",
+      "label": "Food desert status",
+      "category": "Geographic: Context",
+      "top_level_group": "Background",
+      "description": "USDA Food Access Research Atlas food desert classification. A food desert is a low-income census tract where a substantial share of residents has low access to a supermarket or large grocery store.",
+      "value_type": "categorical",
+      "values": [
+        "Yes",
+        "No"
+      ],
+      "value_count": 2,
+      "index": 1301,
+      "phrase": "{value} lives in a food desert",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "usda_food_access",
+      "geographic_level": "tract"
+    },
+    {
+      "id": "geo_broadband_mbps",
+      "label": "Broadband speed tier",
+      "category": "Geographic: Context",
+      "top_level_group": "Background",
+      "description": "FCC Broadband Data Collection maximum advertised download speed tier available at the location. Conditions tech adoption and device ecosystem dimensions.",
+      "value_type": "categorical",
+      "values": [
+        "No broadband",
+        "<25 Mbps",
+        "25-100 Mbps",
+        "100-250 Mbps",
+        "250-1000 Mbps",
+        "1 Gbps+"
+      ],
+      "value_count": 6,
+      "index": 1302,
+      "phrase": "with {value} broadband available",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "fcc_broadband_bdc",
+      "geographic_level": "address"
+    },
+    {
+      "id": "geo_air_quality",
+      "label": "Air quality category",
+      "category": "Geographic: Environment",
+      "top_level_group": "Background",
+      "description": "EPA Air Quality Index (AQI) category based on annual average PM2.5 and ozone levels from EJScreen or AQS monitoring data.",
+      "value_type": "categorical",
+      "values": [
+        "Good",
+        "Moderate",
+        "Unhealthy for sensitive groups",
+        "Unhealthy",
+        "Very unhealthy"
+      ],
+      "value_count": 5,
+      "index": 1303,
+      "phrase": "in an area with {value} air quality",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "epa_ejscreen",
+      "geographic_level": "block_group"
+    },
+    {
+      "id": "geo_flood_risk",
+      "label": "Flood risk level",
+      "category": "Geographic: Environment",
+      "top_level_group": "Background",
+      "description": "FEMA National Risk Index composite flood risk score (riverine flooding + coastal flooding) categorized into tiers.",
+      "value_type": "categorical",
+      "values": [
+        "Very Low",
+        "Relatively Low",
+        "Relatively Moderate",
+        "Relatively High",
+        "Very High"
+      ],
+      "value_count": 5,
+      "index": 1304,
+      "phrase": "in an area with {value} flood risk",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "fema_nri",
+      "geographic_level": "tract"
+    },
+    {
+      "id": "geo_opportunity_index",
+      "label": "Opportunity index",
+      "category": "Geographic: Context",
+      "top_level_group": "Background",
+      "description": "Opportunity Atlas percentile (0-100) measuring upward economic mobility for children who grew up in this Census tract. Based on Chetty et al. research linking childhood neighborhood to adult outcomes.",
+      "value_type": "float",
+      "values": null,
+      "value_count": null,
+      "value_range": {
+        "min": 0,
+        "max": 100
+      },
+      "index": 1305,
+      "phrase": "in an area at the {value}th percentile for economic opportunity",
+      "defaultValue": null,
+      "geopersona_extension": true,
+      "data_source": "opportunity_atlas",
+      "geographic_level": "tract"
+    }
+  ],
+  "inherited_dimensions": {
+    "source": "matraix_schema_full.json",
+    "count": 1290,
+    "index_range": "1-1290",
+    "modification_policy": "None. All MatrAIx dimensions are inherited verbatim. Geographic conditioning changes the PRIOR (pi_i) for some dimensions but does not alter the dimension definitions, value sets, or compatibility masks.",
+    "dimensions_receiving_geographic_conditioning": [
+      {
+        "id": "age_bracket",
+        "census_table": "B01001",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "gender_identity",
+        "census_table": "B01001",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "demo_ethnicity_broad",
+        "census_table": "B02001+B03002",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "highest_education",
+        "census_table": "B15003",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "socioeconomic_band",
+        "census_table": "B19001",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "demo_employment_status",
+        "census_table": "B23025",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "domain",
+        "census_table": "C24030",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "lstyle_commute_mode",
+        "census_table": "B08301",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "primary_language",
+        "census_table": "B16001",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "english_proficiency",
+        "census_table": "B16001",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "demo_housing_status",
+        "census_table": "B25003+B25024",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "demo_marital_status",
+        "census_table": "B12001",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "health_insurance_status",
+        "census_table": "B27001+B27010",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "demo_veteran_status",
+        "census_table": "B21001",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "lstyle_device_ecosystem",
+        "census_table": "B28001",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "demo_household_income",
+        "census_table": "B19001",
+        "conditioning_type": "prior_replacement"
+      },
+      {
+        "id": "lstyle_household_size",
+        "census_table": "B11001",
+        "conditioning_type": "prior_adjustment"
+      },
+      {
+        "id": "urbanicity",
+        "census_table": "geo_urban_rural_derived",
+        "conditioning_type": "deterministic_from_geo"
+      }
+    ]
+  },
+  "dimension_index_registry": {
+    "matraix_range": {
+      "start": 1,
+      "end": 1290
+    },
+    "geopersona_range": {
+      "start": 1291,
+      "end": 1305
+    },
+    "total": 1305
+  }
+}

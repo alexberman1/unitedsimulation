@@ -1,0 +1,478 @@
+{
+  "metadata": {
+    "description": "Mapping from supplementary (non-Census) data sources to GeoPersona geographic dimensions and MatrAIx persona dimensions. Each entry specifies the data source, geographic join method, which GeoPersona or MatrAIx dimensions it conditions, and how to convert source data into dimension values or sampling priors.",
+    "total_sources_mapped": 14,
+    "sources_conditioning_geo_dims": 8,
+    "sources_conditioning_matraix_dims": 10,
+    "join_key_types": [
+      "block_group_fips",
+      "tract_fips",
+      "county_fips",
+      "cbsa_code",
+      "zip_code",
+      "lat_lon"
+    ]
+  },
+  "mappings": [
+    {
+      "source_id": "epa_smart_location",
+      "source_name": "EPA Smart Location Database / National Walkability Index",
+      "source_agency": "EPA",
+      "geographic_join_key": "geo_block_group_fips",
+      "geographic_join_level": "block_group",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_walkability_index",
+          "source_variable": "NatWalkInd",
+          "conversion": "Direct value (1-20 scale). Store as float.",
+          "fallback": "If block group not in SLD (unpopulated areas), use county-level average or set to null."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "lstyle_commute_mode",
+          "method": "Soft prior adjustment. High walkability (>15) boosts Walk and Bike priors. Low walkability (<6) boosts Car prior. Transit frequency variable boosts Public transit prior.",
+          "source_variables": [
+            "NatWalkInd",
+            "D4a (transit frequency)",
+            "D3b (intersection density)"
+          ]
+        },
+        {
+          "target": "demo_driver_status",
+          "method": "Soft prior adjustment. High walkability areas have higher 'Non-driver' and 'Licensed, rarely drives' priors. Auto-dependent areas (low walkability, low transit) have higher 'Daily driver' priors.",
+          "source_variables": [
+            "NatWalkInd",
+            "AutoOwn0 (zero-car households)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "usda_food_access",
+      "source_name": "USDA Food Access Research Atlas",
+      "source_agency": "USDA ERS",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_food_desert",
+          "source_variable": "LILATracts_1And10 or LILATracts_halfAnd10",
+          "conversion": "Boolean: 1 -> 'Yes', 0 -> 'No'. Use the 1-mile/10-mile threshold (LILATracts_1And10) as default; use half-mile variant for urban-specific analysis.",
+          "fallback": "If tract not in FARA dataset, default to 'No'."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "health_dietary_restriction",
+          "method": "Weak soft prior. Food desert areas may have higher prevalence of limited dietary options, but this is a weak signal. Do not override MatrAIx dietary values.",
+          "source_variables": [
+            "LILATracts_1And10",
+            "lapophalfshare (share of tract population with low access)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "fcc_broadband_bdc",
+      "source_name": "FCC Broadband Data Collection",
+      "source_agency": "FCC",
+      "geographic_join_key": "geo_block_group_fips",
+      "geographic_join_level": "block_group (aggregated from address-level)",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_broadband_mbps",
+          "source_variable": "max_advertised_download_speed (aggregated to block group)",
+          "conversion": "Take maximum advertised download speed across all providers serving the block group. Map to tiers: 0 -> 'No broadband', <25 -> '<25 Mbps', 25-99 -> '25-100 Mbps', 100-249 -> '100-250 Mbps', 250-999 -> '250-1000 Mbps', 1000+ -> '1 Gbps+'.",
+          "fallback": "If no BDC data, fall back to Form 477 legacy data or Census B28002 (broadband subscription rates) as proxy."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "lstyle_device_ecosystem",
+          "method": "Soft prior. No broadband or <25 Mbps -> boost mobile/Android ecosystem prior (smartphone-only households). 1 Gbps+ -> slight boost to Apple/premium ecosystem prior.",
+          "source_variables": [
+            "max_download_speed",
+            "number_of_providers"
+          ]
+        },
+        {
+          "target": "tech_savviness",
+          "method": "Soft prior adjustment. No broadband -> boost 'Reluctant'/'Avoidant' priors. 1 Gbps+ with multiple providers -> boost 'Digital native'/'Comfortable' priors.",
+          "source_variables": [
+            "max_download_speed",
+            "number_of_providers"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "epa_ejscreen",
+      "source_name": "EPA EJScreen (Environmental Justice Screening Tool)",
+      "source_agency": "EPA",
+      "geographic_join_key": "geo_block_group_fips",
+      "geographic_join_level": "block_group",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_air_quality",
+          "source_variable": "PM25 (PM2.5 level) and OZONE (ozone level)",
+          "conversion": "Map PM2.5 annual average to AQI categories: <12.0 -> 'Good', 12.1-35.4 -> 'Moderate', 35.5-55.4 -> 'Unhealthy for sensitive groups', 55.5-150.4 -> 'Unhealthy', >150.4 -> 'Very unhealthy'. Use the worse of PM2.5 and ozone categories.",
+          "fallback": "If EJScreen data unavailable (post-2025 removal), use EPA AQS county-level annual summaries and assign to all block groups in that county."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "health_chronic_condition",
+          "method": "Weak soft prior. Areas with 'Unhealthy' or worse air quality have slightly elevated priors for respiratory conditions. This is an ecological correlation, not individual-level causation.",
+          "source_variables": [
+            "PM25",
+            "OZONE",
+            "DSLPM (diesel particulate matter)",
+            "CANCER (air toxics cancer risk)"
+          ]
+        },
+        {
+          "target": "health_general_health",
+          "method": "Weak soft prior. Poor environmental quality areas may have slightly lower 'Excellent' health priors.",
+          "source_variables": [
+            "EJ_INDEX_PM25",
+            "EJ_INDEX_OZONE"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "fema_nri",
+      "source_name": "FEMA National Risk Index for Natural Hazards",
+      "source_agency": "FEMA",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_flood_risk",
+          "source_variable": "RFLD_RISKR (riverine flooding risk rating) + CFLD_RISKR (coastal flooding risk rating)",
+          "conversion": "Take the higher of riverine and coastal flood risk ratings. NRI uses: 'Very Low', 'Relatively Low', 'Relatively Moderate', 'Relatively High', 'Very High'. Map directly to geo_flood_risk values.",
+          "fallback": "If tract not in NRI dataset, use county-level risk or default to 'Relatively Low'."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "risk_tolerance",
+          "method": "Very weak soft prior. Personas in 'Very High' natural hazard areas may have slightly different risk calibration, but this is speculative. Not recommended as a strong conditioning signal.",
+          "source_variables": [
+            "RISK_RATNG (overall risk rating)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "opportunity_atlas",
+      "source_name": "Opportunity Insights - Opportunity Atlas",
+      "source_agency": "Harvard / Opportunity Insights",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_opportunity_index",
+          "source_variable": "kfr_pooled_pooled_p25 (mean household income rank for children with parents at 25th percentile)",
+          "conversion": "The raw value is a national percentile (0-100). Store directly as float. Higher values indicate greater upward mobility for children who grew up in this tract.",
+          "fallback": "If tract not in Opportunity Atlas (non-2010 vintage tracts), use 2010-2020 tract crosswalk. If still unavailable, use county average."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "socioeconomic_band",
+          "method": "Supplementary soft prior. High opportunity index areas may have higher 'Upper-middle'/'High income' priors for younger personas (reflecting upward mobility outcomes). Low opportunity index may slightly boost 'Low income' priors for personas who grew up locally.",
+          "source_variables": [
+            "kfr_pooled_pooled_p25",
+            "kfr_pooled_pooled_p75"
+          ]
+        },
+        {
+          "target": "lifex_childhood_environment",
+          "method": "Soft prior adjustment for personas whose childhood location matches current location. High opportunity -> boost 'Stable & secure'/'Privileged'. Low opportunity -> boost 'Modest but steady'/'Hardship'.",
+          "source_variables": [
+            "kfr_pooled_pooled_p25"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "usda_rucc",
+      "source_name": "USDA Rural-Urban Continuum Codes",
+      "source_agency": "USDA ERS",
+      "geographic_join_key": "geo_county_fips",
+      "geographic_join_level": "county",
+      "conditions_geo_dimensions": [
+        {
+          "target": "geo_urban_rural",
+          "source_variable": "RUCC_2023 (1-9 scale)",
+          "conversion": "Map RUCC codes to GeoPersona tiers: 1-2 -> 'Urban' (metro area 250k+), 3-4 -> 'Suburban' (metro area <250k or adjacent to metro), 5-7 -> 'Rural' (nonmetro, urban pop 2.5k-19.9k), 8-9 -> 'Remote' (nonmetro, completely rural or <2.5k urban pop).",
+          "fallback": "If county not in RUCC dataset, derive from Census urbanized area/urban cluster delineation."
+        }
+      ],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "urbanicity",
+          "method": "Deterministic mapping via geo_urban_rural crosswalk. See extended_dimensions.json for the crosswalk table. This replaces MatrAIx's uniform sampling of urbanicity with a geographically-grounded value.",
+          "source_variables": [
+            "RUCC_2023"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "cdc_places",
+      "source_name": "CDC PLACES: Local Data for Better Health",
+      "source_agency": "CDC",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "health_general_health",
+          "method": "Prior adjustment using tract-level health prevalence estimates. Map CDC PLACES 'Poor or fair health' prevalence to shift the prior: high prevalence -> boost 'Fair'/'Poor' values, low prevalence -> boost 'Good'/'Excellent' values.",
+          "source_variables": [
+            "ACCESS2_CrudePrev (health insurance)",
+            "BPHIGH_CrudePrev (high blood pressure)",
+            "DIABETES_CrudePrev (diabetes)",
+            "OBESITY_CrudePrev (obesity)",
+            "MHLTH_CrudePrev (mental health not good)",
+            "GHLTH_CrudePrev (general health not good)"
+          ]
+        },
+        {
+          "target": "health_chronic_condition",
+          "method": "Prior adjustment. High diabetes/heart disease/COPD prevalence in the tract boosts the prior for 'Yes' chronic conditions.",
+          "source_variables": [
+            "DIABETES_CrudePrev",
+            "CHD_CrudePrev (coronary heart disease)",
+            "COPD_CrudePrev",
+            "CANCER_CrudePrev",
+            "STROKE_CrudePrev"
+          ]
+        },
+        {
+          "target": "health_mental_health",
+          "method": "Prior adjustment. Tract-level depression prevalence and 'mental health not good' days shift the mental health dimension prior.",
+          "source_variables": [
+            "DEPRESSION_CrudePrev",
+            "MHLTH_CrudePrev"
+          ]
+        },
+        {
+          "target": "health_sleep_quality",
+          "method": "Prior adjustment. CDC PLACES reports 'sleep less than 7 hours' prevalence.",
+          "source_variables": [
+            "SLEEP_CrudePrev"
+          ]
+        },
+        {
+          "target": "health_fitness_level",
+          "method": "Prior adjustment. Physical inactivity prevalence inversely correlates with fitness level.",
+          "source_variables": [
+            "LPA_CrudePrev (physical inactivity)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "county_health_rankings",
+      "source_name": "County Health Rankings & Roadmaps",
+      "source_agency": "Robert Wood Johnson Foundation / UW",
+      "geographic_join_key": "geo_county_fips",
+      "geographic_join_level": "county",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "health_general_health",
+          "method": "County-level supplement to CDC PLACES. Use when tract-level PLACES data is unavailable. Poor_or_fair_health_rawvalue shifts health prior.",
+          "source_variables": [
+            "v002_rawvalue (poor or fair health)",
+            "v036_rawvalue (poor physical health days)",
+            "v042_rawvalue (poor mental health days)"
+          ]
+        },
+        {
+          "target": "health_insurance_status",
+          "method": "County-level supplement to Census B27001. Uninsured_rawvalue provides additional signal.",
+          "source_variables": [
+            "v085_rawvalue (uninsured rate)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "bls_oews",
+      "source_name": "BLS Occupational Employment and Wage Statistics",
+      "source_agency": "BLS",
+      "geographic_join_key": "geo_cbsa_code",
+      "geographic_join_level": "msa",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "domain",
+          "method": "Supplementary soft prior at MSA level. Use location quotient (LQ) for each occupation group to adjust domain priors. LQ > 1.5 for an occupation group -> boost corresponding domain prior. Supplements the block-group-level C24030 Census data with finer occupational detail.",
+          "source_variables": [
+            "LOC_QUOTIENT (location quotient by SOC major group)",
+            "TOT_EMP (total employment)",
+            "H_MEDIAN (median hourly wage)"
+          ]
+        },
+        {
+          "target": "socioeconomic_band",
+          "method": "Cross-reference. MSA-level wage percentiles (10th, 25th, 75th, 90th) provide additional calibration for income-to-band mapping beyond Census household income.",
+          "source_variables": [
+            "H_PCT10",
+            "H_PCT25",
+            "H_PCT75",
+            "H_PCT90",
+            "A_MEDIAN (annual median wage)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "lehd_lodes",
+      "source_name": "Census LEHD LODES (Origin-Destination Employment Statistics)",
+      "source_agency": "Census Bureau",
+      "geographic_join_key": "geo_block_group_fips",
+      "geographic_join_level": "block (aggregatable to block_group)",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "lstyle_commute_mode",
+          "method": "Supplementary signal. LODES origin-destination data reveals commute distance distributions for residents of each block. Long commute distances (>30 miles) boost Car prior; short distances (<5 miles) boost Walk/Bike/Transit priors.",
+          "source_variables": [
+            "RAC (Residence Area Characteristics): total jobs by distance category",
+            "OD (Origin-Destination): home-to-work block pairs"
+          ]
+        },
+        {
+          "target": "domain",
+          "method": "Industry composition at the workplace-area level. WAC (Workplace Area Characteristics) files report jobs by NAICS sector at block level. For persona's residence block group, use the RAC industry distribution to adjust domain priors.",
+          "source_variables": [
+            "RAC: CNS01-CNS20 (jobs by NAICS sector at residence block)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "cfpb_hmda",
+      "source_name": "CFPB Home Mortgage Disclosure Act Data",
+      "source_agency": "CFPB",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "demo_housing_status",
+          "method": "Supplementary signal for 'Mortgage' value calibration. HMDA tract-level origination counts and median loan amounts provide additional data on mortgage prevalence and size beyond Census B25081.",
+          "source_variables": [
+            "loan_amount (median)",
+            "action_taken (originated counts)",
+            "loan_purpose (purchase vs refinance)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "cdc_svi",
+      "source_name": "CDC/ATSDR Social Vulnerability Index",
+      "source_agency": "ATSDR/CDC",
+      "geographic_join_key": "geo_tract_fips",
+      "geographic_join_level": "tract",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "health_general_health",
+          "method": "The overall SVI score is a composite vulnerability indicator. High SVI (>0.75 percentile) tracts have elevated health risk priors. This provides a cross-cutting signal beyond individual health measures.",
+          "source_variables": [
+            "RPL_THEMES (overall SVI percentile)",
+            "RPL_THEME1 (socioeconomic)",
+            "RPL_THEME2 (household composition/disability)",
+            "RPL_THEME3 (minority status/language)",
+            "RPL_THEME4 (housing type/transportation)"
+          ]
+        },
+        {
+          "target": "demo_disability_status",
+          "method": "SVI Theme 2 (Household Composition & Disability) provides tract-level disability prevalence that supplements Census B18101 block group data.",
+          "source_variables": [
+            "EP_DISABL (percentage with disability)"
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "zillow_research",
+      "source_name": "Zillow Research Data (ZHVI, ZORI)",
+      "source_agency": "Zillow Group",
+      "geographic_join_key": "zip_code (requires HUD crosswalk to geo_tract_fips)",
+      "geographic_join_level": "zip_code",
+      "conditions_geo_dimensions": [],
+      "conditions_matraix_dimensions": [
+        {
+          "target": "demo_household_income",
+          "method": "Supplementary calibration. ZIP-level ZHVI (Zillow Home Value Index) and ZORI (Zillow Observed Rent Index) provide current market housing costs that can cross-validate Census income-to-housing-cost ratios. If housing costs are very high relative to Census income distributions, this suggests either high-income in-movers or cost-burdened households.",
+          "source_variables": [
+            "ZHVI (typical home value)",
+            "ZORI (observed rent index)"
+          ]
+        },
+        {
+          "target": "demo_housing_status",
+          "method": "Market dynamics signal. Areas with high price-to-income ratios may have higher 'Renting' shares than Census tenure data alone suggests (Census data has 2-3 year lag).",
+          "source_variables": [
+            "ZHVI",
+            "ZORI",
+            "inventory_for_sale",
+            "days_to_pending"
+          ]
+        }
+      ]
+    }
+  ],
+  "join_infrastructure": {
+    "required_crosswalk_files": [
+      {
+        "name": "HUD ZIP-to-Tract Crosswalk",
+        "source": "hud_crosswalk",
+        "purpose": "Join ZIP-code-based datasets (Zillow, IRS SOI, FCC legacy) to Census tract geographies",
+        "key_fields": [
+          "zip",
+          "tract",
+          "residential_ratio"
+        ],
+        "update_frequency": "quarterly"
+      },
+      {
+        "name": "Census CBSA Delineation File",
+        "source": "Census Bureau",
+        "purpose": "Map county FIPS to CBSA (metro/micro area) codes for BLS OEWS and other MSA-level data",
+        "key_fields": [
+          "county_fips",
+          "cbsa_code",
+          "cbsa_title",
+          "metro_micro_flag"
+        ],
+        "update_frequency": "annual"
+      },
+      {
+        "name": "Census 2010-2020 Tract Crosswalk",
+        "source": "Census Bureau",
+        "purpose": "Map 2010-vintage tract codes (used by Opportunity Atlas) to 2020-vintage tract codes (used by current ACS)",
+        "key_fields": [
+          "tract_2010",
+          "tract_2020",
+          "population_overlap_pct"
+        ],
+        "update_frequency": "decennial"
+      }
+    ],
+    "geographic_hierarchy": {
+      "description": "All supplementary data sources are joinable through the FIPS hierarchy. The join path is: geo_block_group_fips (12-digit) -> geo_tract_fips (11-digit, truncate) -> geo_county_fips (5-digit, truncate) -> geo_state_fips (2-digit, truncate). CBSA codes require the delineation file lookup from county FIPS. ZIP codes require the HUD crosswalk from tract FIPS.",
+      "join_diagram": "block_group_fips[:11] = tract_fips, tract_fips[:5] = county_fips, county_fips[:2] = state_fips, county_fips -> cbsa_code (via delineation), tract_fips -> zip_code (via HUD crosswalk)"
+    }
+  }
+}

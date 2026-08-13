@@ -1,0 +1,510 @@
+{
+  "metadata": {
+    "description": "Extended DAG for GeoPersona. Inherits all 5 MatrAIx edges and adds 23 geographic conditioning edges rooted at geo_block_group_fips. The geographic root node conditions demographically-sensitive dimensions through Census ACS distributions, replacing MatrAIx's uniform priors with empirical block-group-level distributions.",
+    "base_dag": "matraix_dag_structure.json",
+    "base_edges": 5,
+    "geographic_edges_added": 23,
+    "total_edges": 28,
+    "mathematical_formulation": {
+      "factorization": "p_theta(x) = prod_{i=1}^{d} p_theta(x_i | x_Pa(i))",
+      "conditional_scoring": "p_theta(X_i = v | x_Pa(i)) propto pi_i(v; geo) * r_i(v; x_Pa(i)) * m_i(v; x_Pa(i))",
+      "geographic_prior": "When geo_block_group_fips is set: pi_i(v; geo) = Census_count(v, block_group) / Census_total(block_group). When geo_block_group_fips is null: pi_i(v; geo) = 1/|V_i| (uniform, reverting to MatrAIx behavior).",
+      "key_difference_from_matraix": "MatrAIx uses uniform pi_i for 1,285 of 1,290 dimensions. GeoPersona replaces pi_i with Census-derived distributions for 18 geographically-sensitive dimensions while preserving the DAG structure and compatibility masks for the original 5 constrained dimensions."
+    }
+  },
+  "generation_order": {
+    "description": "Extended topological ordering. Geographic root is sampled first (or provided as input), then geographic hierarchy is derived, then supplementary geo dimensions are looked up, then MatrAIx's constrained chain runs with geo-conditioned priors, then remaining dimensions with geo-conditioned priors where available.",
+    "phase_1_geographic_root": {
+      "step": "geo_block_group_fips",
+      "description": "Either provided as input or sampled from a target geography distribution. This is the root of all geographic conditioning.",
+      "sampling_method": "If generating personas for a target area, sample block groups proportional to population (B01001_001E). If a specific block group is provided, use it directly."
+    },
+    "phase_2_geographic_hierarchy": {
+      "steps": [
+        "geo_tract_fips",
+        "geo_county_fips",
+        "geo_state_fips",
+        "geo_cbsa_code"
+      ],
+      "description": "Deterministically derived from geo_block_group_fips by truncating the FIPS code or looking up the CBSA delineation file. No sampling needed.",
+      "derivation": {
+        "geo_tract_fips": "geo_block_group_fips[:11]",
+        "geo_county_fips": "geo_block_group_fips[:5]",
+        "geo_state_fips": "geo_block_group_fips[:2]",
+        "geo_cbsa_code": "lookup(geo_county_fips, census_delineation_file)"
+      }
+    },
+    "phase_3_geographic_context": {
+      "steps": [
+        "geo_urban_rural",
+        "geo_walkability_index",
+        "geo_food_desert",
+        "geo_broadband_mbps",
+        "geo_air_quality",
+        "geo_flood_risk",
+        "geo_opportunity_index"
+      ],
+      "description": "Looked up from supplementary data sources using the appropriate geographic key (block group FIPS, tract FIPS, or county FIPS). No sampling - these are deterministic lookups."
+    },
+    "phase_4_geo_conditioned_address": {
+      "steps": [
+        "geo_latitude",
+        "geo_longitude",
+        "geo_address"
+      ],
+      "description": "Sample a point within the block group polygon (from TIGER/Line shapefiles) and reverse geocode to get an address. Or sample from address-level data if available."
+    },
+    "phase_5_matraix_constrained_chain": {
+      "description": "Same as MatrAIx steps 1-5, but age_bracket and highest_education now use Census-conditioned priors instead of uniform priors.",
+      "step_5a": "age_bracket (sampled from B01001 distribution for this block group)",
+      "step_5b": "life_stage (conditioned on age_bracket via MatrAIx compatibility mask)",
+      "step_5c": "seniority (conditioned on life_stage AND age_bracket via MatrAIx mask)",
+      "step_5d": "years_experience (conditioned on age_bracket AND seniority via MatrAIx rules)",
+      "step_5e": "highest_education (conditioned on age_bracket AND life_stage via MatrAIx mask, with B15003 geo prior)"
+    },
+    "phase_6_geo_conditioned_remaining": {
+      "description": "Sample the 18 geographically-conditioned dimensions using Census-derived priors. These dimensions are no longer sampled uniformly.",
+      "dimensions": [
+        "gender_identity",
+        "demo_ethnicity_broad",
+        "socioeconomic_band",
+        "demo_employment_status",
+        "domain",
+        "lstyle_commute_mode",
+        "primary_language",
+        "english_proficiency",
+        "demo_housing_status",
+        "demo_marital_status",
+        "health_insurance_status",
+        "demo_veteran_status",
+        "lstyle_device_ecosystem",
+        "demo_household_income",
+        "lstyle_household_size",
+        "urbanicity"
+      ]
+    },
+    "phase_7_unconditioned_remaining": {
+      "description": "All other dimensions (1,290 - 5 constrained - 18 geo-conditioned = 1,267 dimensions) sampled uniformly from their value sets, identical to MatrAIx behavior.",
+      "count": 1267
+    }
+  },
+  "edges": {
+    "inherited_from_matraix": [
+      {
+        "edge_id": "matraix_1",
+        "child": "life_stage",
+        "parents": [
+          "age_bracket"
+        ],
+        "type": "hard_constraint",
+        "source": "LIFE_STAGE_BY_AGE table",
+        "preserved": true
+      },
+      {
+        "edge_id": "matraix_2",
+        "child": "seniority",
+        "parents": [
+          "life_stage",
+          "age_bracket"
+        ],
+        "type": "hard_constraint",
+        "source": "SENIORITY_BY_LIFE_STAGE + age filter",
+        "preserved": true
+      },
+      {
+        "edge_id": "matraix_3",
+        "child": "years_experience",
+        "parents": [
+          "age_bracket",
+          "seniority"
+        ],
+        "type": "hard_constraint",
+        "source": "allowed_years_experience()",
+        "preserved": true
+      },
+      {
+        "edge_id": "matraix_4",
+        "child": "highest_education",
+        "parents": [
+          "age_bracket",
+          "life_stage"
+        ],
+        "type": "hard_constraint",
+        "source": "EDUCATION_BY_AGE + life_stage filter",
+        "preserved": true,
+        "geopersona_note": "Now also receives a geographic prior from B15003, but the hard constraint mask from MatrAIx is still applied on top."
+      },
+      {
+        "edge_id": "matraix_5",
+        "child": "english_proficiency",
+        "parents": [
+          "primary_language",
+          "region"
+        ],
+        "type": "soft_constraint_paper_mentioned",
+        "source": "Paper Section 3, Equation 4 example",
+        "preserved": true,
+        "geopersona_note": "Now also receives a geographic prior from B16001 English proficiency data."
+      }
+    ],
+    "geographic_conditioning": [
+      {
+        "edge_id": "geo_1",
+        "child": "geo_tract_fips",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "first 11 digits of block group FIPS",
+        "source": "FIPS code structure"
+      },
+      {
+        "edge_id": "geo_2",
+        "child": "geo_county_fips",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "first 5 digits of block group FIPS",
+        "source": "FIPS code structure"
+      },
+      {
+        "edge_id": "geo_3",
+        "child": "geo_state_fips",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "first 2 digits of block group FIPS",
+        "source": "FIPS code structure"
+      },
+      {
+        "edge_id": "geo_4",
+        "child": "geo_cbsa_code",
+        "parents": [
+          "geo_county_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "Census delineation file lookup",
+        "source": "census_delineation_file"
+      },
+      {
+        "edge_id": "geo_5",
+        "child": "geo_urban_rural",
+        "parents": [
+          "geo_county_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "USDA RUCC code lookup and tier mapping",
+        "source": "usda_rucc"
+      },
+      {
+        "edge_id": "geo_6",
+        "child": "geo_walkability_index",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "EPA Smart Location Database lookup",
+        "source": "epa_smart_location"
+      },
+      {
+        "edge_id": "geo_7",
+        "child": "geo_food_desert",
+        "parents": [
+          "geo_tract_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "USDA Food Access Research Atlas lookup",
+        "source": "usda_food_access"
+      },
+      {
+        "edge_id": "geo_8",
+        "child": "geo_broadband_mbps",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "FCC Broadband Data Collection aggregate for block group",
+        "source": "fcc_broadband_bdc"
+      },
+      {
+        "edge_id": "geo_9",
+        "child": "geo_air_quality",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "EPA EJScreen PM2.5 + ozone indicators",
+        "source": "epa_ejscreen"
+      },
+      {
+        "edge_id": "geo_10",
+        "child": "geo_flood_risk",
+        "parents": [
+          "geo_tract_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "FEMA NRI flood risk composite",
+        "source": "fema_nri"
+      },
+      {
+        "edge_id": "geo_11",
+        "child": "geo_opportunity_index",
+        "parents": [
+          "geo_tract_fips"
+        ],
+        "type": "deterministic",
+        "derivation": "Opportunity Atlas percentile lookup",
+        "source": "opportunity_atlas"
+      },
+      {
+        "edge_id": "geo_12",
+        "child": "geo_latitude",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "stochastic",
+        "derivation": "Sample point within block group polygon",
+        "source": "census_tiger_shapefiles"
+      },
+      {
+        "edge_id": "geo_13",
+        "child": "geo_longitude",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "stochastic",
+        "derivation": "Sample point within block group polygon",
+        "source": "census_tiger_shapefiles"
+      },
+      {
+        "edge_id": "geo_14",
+        "child": "geo_address",
+        "parents": [
+          "geo_latitude",
+          "geo_longitude"
+        ],
+        "type": "deterministic",
+        "derivation": "Reverse geocode lat/lon to street address",
+        "source": "geocoding_service"
+      },
+      {
+        "edge_id": "geo_15",
+        "child": "age_bracket",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B01001",
+        "source": "census_acs",
+        "note": "age_bracket was a root node in MatrAIx. Now it receives a geographic prior from B01001 (Sex by Age). The MatrAIx DAG edges downstream of age_bracket are preserved."
+      },
+      {
+        "edge_id": "geo_16",
+        "child": "gender_identity",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B01001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_17",
+        "child": "demo_ethnicity_broad",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B03002",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_18",
+        "child": "highest_education",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B15003",
+        "source": "census_acs",
+        "note": "highest_education already has parents [age_bracket, life_stage] from MatrAIx. geo_block_group_fips is added as a third parent providing the geographic prior. The MatrAIx compatibility mask is applied after the geo prior."
+      },
+      {
+        "edge_id": "geo_19",
+        "child": "socioeconomic_band",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B19001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_20",
+        "child": "demo_employment_status",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B23025",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_21",
+        "child": "domain",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "C24030",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_22",
+        "child": "lstyle_commute_mode",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B08301",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_23",
+        "child": "primary_language",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B16001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_24",
+        "child": "english_proficiency",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B16001",
+        "source": "census_acs",
+        "note": "english_proficiency already has parents [primary_language, region] from MatrAIx. geo_block_group_fips is added as a third parent."
+      },
+      {
+        "edge_id": "geo_25",
+        "child": "demo_housing_status",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B25003",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_26",
+        "child": "demo_marital_status",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B12001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_27",
+        "child": "health_insurance_status",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B27001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_28",
+        "child": "demo_veteran_status",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B21001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_29",
+        "child": "lstyle_device_ecosystem",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B28001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_30",
+        "child": "demo_household_income",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B19001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_31",
+        "child": "lstyle_household_size",
+        "parents": [
+          "geo_block_group_fips"
+        ],
+        "type": "prior_conditioning",
+        "census_table": "B11001",
+        "source": "census_acs"
+      },
+      {
+        "edge_id": "geo_32",
+        "child": "urbanicity",
+        "parents": [
+          "geo_urban_rural"
+        ],
+        "type": "deterministic_mapping",
+        "source": "geo_urban_rural_crosswalk",
+        "note": "urbanicity value is deterministically set from geo_urban_rural via the crosswalk in extended_dimensions.json."
+      }
+    ]
+  },
+  "compatibility_masks": {
+    "inherited_from_matraix": [
+      "life_stage <- age_bracket (LIFE_STAGE_BY_AGE)",
+      "seniority <- life_stage, age_bracket (SENIORITY_BY_LIFE_STAGE + age filter)",
+      "years_experience <- age_bracket, seniority (allowed_years_experience())",
+      "highest_education <- age_bracket, life_stage (EDUCATION_BY_AGE + life_stage filter)",
+      "english_proficiency <- primary_language (binary mask: English primary -> cannot have 'None')"
+    ],
+    "note": "All MatrAIx compatibility masks are preserved exactly as specified in matraix_dag_structure.json. Geographic conditioning modifies the prior pi_i(v) but the binary masks m_i(v; x_Pa(i)) remain unchanged. The mask is applied AFTER the geographic prior: if a value is masked to 0 by the compatibility mask, it cannot be sampled regardless of its Census-derived prior."
+  },
+  "dag_statistics": {
+    "total_nodes": 1305,
+    "total_edges": 37,
+    "root_nodes": [
+      "geo_block_group_fips"
+    ],
+    "matraix_original_root": "age_bracket (now has geo_block_group_fips as parent for prior conditioning)",
+    "max_depth": 6,
+    "depth_explanation": "geo_block_group_fips -> geo_county_fips -> geo_urban_rural -> urbanicity (depth 3 for geographic chain); geo_block_group_fips -> age_bracket -> life_stage -> seniority (depth 3 for demographic chain); combined max path: geo_block_group_fips -> age_bracket -> life_stage -> highest_education (depth 3 via geo prior + MatrAIx mask)",
+    "constrained_dimensions": 5,
+    "geo_conditioned_dimensions": 18,
+    "uniformly_sampled_dimensions": 1267,
+    "deterministic_geo_dimensions": 15,
+    "improvement_over_matraix": {
+      "matraix_edges": 5,
+      "geopersona_edges": 37,
+      "additional_edges": 32,
+      "matraix_conditioned_dims": 5,
+      "geopersona_conditioned_dims": 38,
+      "matraix_uniform_dims": 1285,
+      "geopersona_uniform_dims": 1267
+    }
+  }
+}
