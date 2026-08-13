@@ -1,0 +1,200 @@
+{
+  "test": "Copula-constrained joint validation (B19037 Age x Income)",
+  "note": "B19037 conditional P(income|age) used as copula constraint during sampling",
+  "n_personas_per_bg": 1000,
+  "copula_results": {
+    "college_station_tx": {
+      "display_name": "College Station TX",
+      "fips": "480410013034",
+      "census_households": 844,
+      "mad": 0.0051,
+      "js": 0.0069,
+      "chi_sq": 16.49,
+      "notable": "25-44 x $25k-50k: Census 11.5% vs Gen 8.3% (-3.2%)"
+    },
+    "detroit_midtown": {
+      "display_name": "Detroit Midtown",
+      "fips": "261635202001",
+      "census_households": 496,
+      "mad": 0.0069,
+      "js": 0.0068,
+      "chi_sq": 44.8,
+      "notable": "Under 25 x <$25k: Census 20.2% vs Gen 25.4% (+5.2%)"
+    },
+    "seattle_cap_hill": {
+      "display_name": "Seattle Cap Hill",
+      "fips": "530330066003",
+      "census_households": 623,
+      "mad": 0.0146,
+      "js": 0.0229,
+      "chi_sq": 296.52,
+      "notable": "Under 25 x $25k-50k: Census 5.3% vs Gen 13.5% (+8.2%)"
+    },
+    "miami_beach": {
+      "display_name": "Miami Beach",
+      "fips": "120860044041",
+      "census_households": 275,
+      "mad": 0.0164,
+      "js": 0.031,
+      "chi_sq": 82.92,
+      "notable": "25-44 x $50k-100k: Census 13.8% vs Gen 19.6% (+5.8%)"
+    },
+    "manhattan_ues": {
+      "display_name": "Manhattan UES",
+      "fips": "360610150012",
+      "census_households": 549,
+      "mad": 0.0182,
+      "js": 0.0598,
+      "chi_sq": 63.69,
+      "notable": "65+ x $200k+: Census 12.9% vs Gen 8.1% (-4.8%)"
+    },
+    "iowa_farm": {
+      "display_name": "Iowa Farm",
+      "fips": "191517802001",
+      "census_households": 601,
+      "mad": 0.0226,
+      "js": 0.0395,
+      "chi_sq": 514.06,
+      "notable": "Under 25 x $25k-50k: Census 10.3% vs Gen 29.2% (+18.9%)"
+    },
+    "sf_mission": {
+      "display_name": "SF Mission",
+      "fips": "060750208012",
+      "census_households": 560,
+      "mad": 0.0285,
+      "js": 0.0541,
+      "chi_sq": 743.08,
+      "notable": "Under 25 x $200k+: Census 4.1% vs Gen 16.6% (+12.5%)"
+    },
+    "rural_mississippi": {
+      "display_name": "Rural Mississippi",
+      "fips": "281199501001",
+      "census_households": 413,
+      "mad": 0.0371,
+      "js": 0.0941,
+      "chi_sq": 1696.86,
+      "notable": "Under 25 x $25k-50k: Census 9.0% vs Gen 46.1% (+37.1%)"
+    },
+    "east_la": {
+      "display_name": "East LA",
+      "fips": "060375311013",
+      "census_households": 405,
+      "mad": 0.0413,
+      "js": 0.1047,
+      "chi_sq": 1530.47,
+      "notable": "Under 25 x $100k-200k: Census 5.7% vs Gen 31.6% (+25.9%)"
+    },
+    "navajo_nation_az": {
+      "display_name": "Navajo Nation AZ",
+      "fips": "040019440001",
+      "census_households": 411,
+      "mad": 0.0427,
+      "js": 0.1587,
+      "chi_sq": 17698.76,
+      "notable": "Under 25 x $25k-50k: Census 0.7% vs Gen 36.4% (+35.7%)"
+    },
+    "south_bronx": {
+      "display_name": "South Bronx",
+      "fips": "360050063015",
+      "census_households": 75,
+      "mad": 0.0588,
+      "js": 0.2674,
+      "chi_sq": 346.84,
+      "notable": "25-44 x $25k-50k: Census 60.0% vs Gen 23.1% (-36.9%)"
+    },
+    "orange_county_ca": {
+      "display_name": "Orange County CA",
+      "fips": "060590626148",
+      "census_households": 39,
+      "mad": 0.0937,
+      "js": 0.5736,
+      "chi_sq": 877.97,
+      "notable": "25-44 x <$25k: Census 100.0% vs Gen 6.3% (-93.7%)"
+    }
+  },
+  "marginal_results": {
+    "manhattan_ues": {
+      "mad": 0.0318,
+      "js": 0.1166,
+      "chi_sq": 723.3
+    },
+    "south_bronx": {
+      "mad": 0.0769,
+      "js": 0.4476,
+      "chi_sq": 626.93
+    },
+    "east_la": {
+      "mad": 0.0562,
+      "js": 0.2492,
+      "chi_sq": 822.27
+    },
+    "sf_mission": {
+      "mad": 0.0458,
+      "js": 0.2072,
+      "chi_sq": 478.33
+    },
+    "seattle_cap_hill": {
+      "mad": 0.0458,
+      "js": 0.1434,
+      "chi_sq": 1122.72
+    },
+    "orange_county_ca": {
+      "mad": 0.0937,
+      "js": 0.5736,
+      "chi_sq": 877.97
+    },
+    "miami_beach": {
+      "mad": 0.0359,
+      "js": 0.1384,
+      "chi_sq": 346.58
+    },
+    "college_station_tx": {
+      "mad": 0.0257,
+      "js": 0.1029,
+      "chi_sq": 276.76
+    },
+    "detroit_midtown": {
+      "mad": 0.0321,
+      "js": 0.1303,
+      "chi_sq": 243.31
+    },
+    "rural_mississippi": {
+      "mad": 0.0446,
+      "js": 0.1906,
+      "chi_sq": 271.64
+    },
+    "iowa_farm": {
+      "mad": 0.0409,
+      "js": 0.1491,
+      "chi_sq": 683.77
+    },
+    "navajo_nation_az": {
+      "mad": 0.0505,
+      "js": 0.226,
+      "chi_sq": 1059.38
+    }
+  },
+  "averages": {
+    "copula": {
+      "mad": 0.0322,
+      "js": 0.1183,
+      "chi_sq": 1992.7
+    },
+    "marginal": {
+      "mad": 0.0483,
+      "js": 0.2229,
+      "chi_sq": 627.75
+    }
+  },
+  "improvement": {
+    "mad_reduction_pct": 33.5,
+    "js_reduction_pct": 46.9,
+    "chi_sq_reduction_pct": -217.4
+  },
+  "chi_squared_passes": {
+    "copula_df19": 1,
+    "marginal_df19": 0,
+    "copula_df12": 1,
+    "total": 12
+  }
+}

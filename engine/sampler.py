@@ -1,4 +1,4 @@
-"""Geographic persona sampler for GeoPersona.
+"""Geographic persona sampler for UnitedSim.
 
 Takes a Census block group's ACS distributions and generates personas whose
 demographically-sensitive dimensions are conditioned on those distributions,
@@ -13,9 +13,14 @@ Generation order (following extended_dag.json):
   Phase 5 -- MatrAIx constrained chain: age -> life_stage -> seniority ->
              years_experience -> highest_education, now with Census priors
              on age_bracket and highest_education.
+  Phase 5b -- Copula-constrained joint dimensions: when Census joint tables
+              (e.g., B19037 Age x Income) are available, dimensions like
+              demo_household_income are sampled conditional on the already-
+              sampled age_bracket, capturing cross-dimensional correlations
+              that marginal-only sampling misses.
   Phase 6 -- Census-conditioned remaining: 16 dimensions receive Census
              priors instead of uniform sampling.
-  Phase 7 -- Unconditioned remaining: all other ~1,267 dimensions sampled
+  Phase 7 -- Unconditioned remaining: all other ~1,269 dimensions sampled
              uniformly.
 
 All Census data for a block group is passed in as ``block_group_data``, a
@@ -23,6 +28,9 @@ dict that must contain at minimum:
   - "fips": str  (12-digit block group FIPS code)
   - "distributions": dict mapping dimension_id -> {value: probability}
   - "geo_context": dict mapping geo dimension_id -> value (optional)
+Optionally:
+  - "joint_tables": dict mapping table_name -> conditional distributions
+    e.g., {"B19037": {"Under 25": {"<$25k": 0.68, ...}, ...}}
 """
 
 from __future__ import annotations
@@ -30,7 +38,7 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from geopersona.engine.compatibility import (
+from unitedsimulation.engine.compatibility import (
     Persona,
     allowed_education,
     allowed_employment,
@@ -122,6 +130,23 @@ _URBAN_RURAL_TO_URBANICITY: Dict[str, str] = {
     "Micropolitan":           "Small town",
     "Noncore adjacent":       "Rural",
     "Noncore remote":         "Rural",
+}
+
+# Mapping from schema age_bracket values to B19037 age groups.
+# B19037 uses 4 age groups for householders; we map the schema's finer
+# age brackets to these groups to look up conditional income distributions.
+_AGE_BRACKET_TO_B19037: Dict[str, str] = {
+    "Under 5":  "Under 25",
+    "5-12":     "Under 25",
+    "13-17":    "Under 25",
+    "18-24":    "Under 25",
+    "25-34":    "25-44",
+    "35-44":    "25-44",
+    "45-54":    "45-64",
+    "55-64":    "45-64",
+    "65-74":    "65+",
+    "75-84":    "65+",
+    "85+":      "65+",
 }
 
 
@@ -503,6 +528,10 @@ class GeographicPersonaSampler:
             "demo_veteran_status": allowed_veteran_status(age) if age else None,
         }
 
+        # Copula constraints: conditional distributions from joint tables.
+        joint_tables = block_group_data.get("joint_tables", {})
+        b19037 = joint_tables.get("B19037", {})
+
         for dim_id in phase_6_dims:
             if dim_id in persona:
                 continue  # Already set by an earlier phase.
@@ -513,6 +542,14 @@ class GeographicPersonaSampler:
 
             # Apply age-based mask if one exists for this dimension
             mask = age_masks.get(dim_id)
+
+            # --- Copula constraint: demo_household_income conditioned on age ---
+            if dim_id == "demo_household_income" and b19037 and age:
+                age_group = _AGE_BRACKET_TO_B19037.get(age)
+                cond_dist = b19037.get(age_group) if age_group else None
+                if cond_dist:
+                    persona[dim_id] = _weighted_choice(cond_dist, rng, allowed=mask)
+                    continue
 
             dist = distributions.get(dim_id)
             if dist:
@@ -527,14 +564,31 @@ class GeographicPersonaSampler:
                     persona[dim_id] = rng.choice(values)
 
         # english_proficiency: Census-conditioned + MatrAIx binary mask.
+        # Census uses keys like "Native/fluent", "Well", "Not well", "Not at all"
+        # but MatrAIx expects "Native", "Fluent (C1-C2)", etc.
+        # Remap Census vocabulary to MatrAIx vocabulary before masking.
+        _EP_CENSUS_TO_MATRAIX = {
+            "Native/fluent": "Native",
+            "Well": "Fluent (C1-C2)",
+            "Not well": "Intermediate (B1-B2)",
+            "Not at all": "Basic (A1-A2)",
+        }
         if "english_proficiency" not in persona:
             primary_lang = persona.get("primary_language", "")
             allowed_ep = allowed_english_proficiency(primary_lang)
             ep_dist = distributions.get("english_proficiency")
             if ep_dist:
-                persona["english_proficiency"] = _weighted_choice(
-                    ep_dist, rng, allowed=allowed_ep
-                )
+                # Remap Census keys to MatrAIx keys
+                ep_remapped = {}
+                for k, v in ep_dist.items():
+                    matraix_key = _EP_CENSUS_TO_MATRAIX.get(k, k)
+                    ep_remapped[matraix_key] = ep_remapped.get(matraix_key, 0) + v
+                try:
+                    persona["english_proficiency"] = _weighted_choice(
+                        ep_remapped, rng, allowed=allowed_ep
+                    )
+                except ValueError:
+                    persona["english_proficiency"] = rng.choice(allowed_ep)
             else:
                 persona["english_proficiency"] = rng.choice(allowed_ep)
 

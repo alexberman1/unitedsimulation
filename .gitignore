@@ -1,32 +1,9 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
+*.pyc
+*.pyo
+.env
 *.egg-info/
 dist/
 build/
-*.egg
-.eggs/
-venv/
-.venv/
-env/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Data artifacts (large files)
-data/openaddresses/
-data/tiger/
-data/full_us/
-
-# Environment
-.env
-*.env.local
+.pytest_cache/
+*.tar.gz

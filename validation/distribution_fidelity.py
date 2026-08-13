@@ -232,7 +232,7 @@ class DistributionFidelityTest:
             result = {
                 "dimension": dim_id,
                 "n_categories": len(census_dist),
-                "geopersona": {
+                "unitedsimulation": {
                     "kl_divergence": geo_kl,
                     "jensen_shannon": geo_jsd,
                     "total_variation": geo_tv,
@@ -277,14 +277,14 @@ class DistributionFidelityTest:
 
         n = len(per_dim)
 
-        geo_kls = [r["geopersona"]["kl_divergence"] for r in per_dim]
+        geo_kls = [r["unitedsimulation"]["kl_divergence"] for r in per_dim]
         uni_kls = [r["uniform"]["kl_divergence"] for r in per_dim]
-        geo_tvs = [r["geopersona"]["total_variation"] for r in per_dim]
+        geo_tvs = [r["unitedsimulation"]["total_variation"] for r in per_dim]
         uni_tvs = [r["uniform"]["total_variation"] for r in per_dim]
-        geo_jsds = [r["geopersona"]["jensen_shannon"] for r in per_dim]
+        geo_jsds = [r["unitedsimulation"]["jensen_shannon"] for r in per_dim]
         uni_jsds = [r["uniform"]["jensen_shannon"] for r in per_dim]
 
-        geo_matches = sum(1 for r in per_dim if r["geopersona"]["matches_census"])
+        geo_matches = sum(1 for r in per_dim if r["unitedsimulation"]["matches_census"])
         uni_matches = sum(1 for r in per_dim if r["uniform"]["matches_census"])
 
         def _mean(xs):
@@ -301,7 +301,7 @@ class DistributionFidelityTest:
 
         return {
             "n_dimensions_tested": n,
-            "geopersona": {
+            "unitedsimulation": {
                 "mean_kl": _mean(geo_kls),
                 "median_kl": _median(geo_kls),
                 "max_kl": max(geo_kls),
@@ -351,7 +351,7 @@ def format_fidelity_table(results: Dict[str, Any]) -> str:
     lines.append("-" * len(header))
 
     for r in results.get("per_dimension", []):
-        g = r["geopersona"]
+        g = r["unitedsimulation"]
         u = r["uniform"]
         geo_ok = "YES" if g["matches_census"] else "no"
         uni_ok = "YES" if u["matches_census"] else "no"
@@ -367,7 +367,7 @@ def format_fidelity_table(results: Dict[str, Any]) -> str:
 
     # Summary row.
     s = results.get("summary", {})
-    gs = s.get("geopersona", {})
+    gs = s.get("unitedsimulation", {})
     us = s.get("uniform", {})
     lines.append("-" * len(header))
     summary_line = (

@@ -250,7 +250,7 @@ class GeographicCoherenceTest:
         return {
             "dimension": dim_id,
             "n_categories": len(all_vals),
-            "geopersona": {
+            "unitedsimulation": {
                 "cramers_v": geo_cramers,
                 "mean_within_entropy": geo_mean_ent,
                 "normalized_entropy": geo_norm_ent,
@@ -293,16 +293,16 @@ class GeographicCoherenceTest:
         def _mean(xs):
             return sum(xs) / len(xs) if xs else 0.0
 
-        geo_vs = [r["geopersona"]["cramers_v"] for r in per_dim]
+        geo_vs = [r["unitedsimulation"]["cramers_v"] for r in per_dim]
         uni_vs = [r["uniform"]["cramers_v"] for r in per_dim]
-        geo_tvs = [r["geopersona"]["mean_between_tv"] for r in per_dim]
+        geo_tvs = [r["unitedsimulation"]["mean_between_tv"] for r in per_dim]
         uni_tvs = [r["uniform"]["mean_between_tv"] for r in per_dim]
-        geo_ents = [r["geopersona"]["normalized_entropy"] for r in per_dim]
+        geo_ents = [r["unitedsimulation"]["normalized_entropy"] for r in per_dim]
         uni_ents = [r["uniform"]["normalized_entropy"] for r in per_dim]
 
         return {
             "n_dimensions": len(per_dim),
-            "geopersona": {
+            "unitedsimulation": {
                 "mean_cramers_v": _mean(geo_vs),
                 "max_cramers_v": max(geo_vs) if geo_vs else 0.0,
                 "min_cramers_v": min(geo_vs) if geo_vs else 0.0,
@@ -344,7 +344,7 @@ def format_coherence_table(results: Dict[str, Any]) -> str:
     lines.append("-" * len(header))
 
     for r in results.get("per_dimension", []):
-        g = r["geopersona"]
+        g = r["unitedsimulation"]
         u = r["uniform"]
         line = (
             f"{r['dimension']:<28} "
@@ -355,7 +355,7 @@ def format_coherence_table(results: Dict[str, Any]) -> str:
         lines.append(line)
 
     s = results.get("summary", {})
-    gs = s.get("geopersona", {})
+    gs = s.get("unitedsimulation", {})
     us = s.get("uniform", {})
     lines.append("-" * len(header))
     summary_line = (

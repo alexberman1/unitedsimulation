@@ -14,7 +14,7 @@ from __future__ import annotations
 import random
 from typing import Any, Dict, List, Optional
 
-from geopersona.engine.compatibility import (
+from unitedsimulation.engine.compatibility import (
     Persona,
     allowed_education,
     allowed_english_proficiency,

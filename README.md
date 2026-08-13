@@ -1,8 +1,8 @@
-# GeoPersona
+# UnitedSim
 
 Census-conditioned persona generation for the MatrAIx schema.
 
-GeoPersona replaces MatrAIx's uniform categorical priors with empirical distributions from the American Community Survey (ACS) for 18 demographically sensitive dimensions, producing personas whose demographic profiles reflect real US neighborhoods at Census block group resolution.
+UnitedSim replaces MatrAIx's uniform categorical priors with empirical distributions from the American Community Survey (ACS) for 18 demographically sensitive dimensions, producing personas whose demographic profiles reflect real US neighborhoods at Census block group resolution.
 
 ## Quick Start (Proof of Concept)
 
@@ -36,7 +36,7 @@ pip install -r requirements.txt
 # Download all 15 ACS tables for all states (~20-40 min)
 python scripts/download_census_data.py
 
-# Convert to GeoPersona distribution format
+# Convert to UnitedSim distribution format
 python scripts/download_census_data.py --convert
 
 # Or download a single state for testing
@@ -70,14 +70,14 @@ python scripts/download_openaddresses.py --geocode
 ## Docker
 
 ```bash
-docker build -t geopersona .
-docker run -e CENSUS_API_KEY=your_key geopersona
+docker build -t unitedsimulation .
+docker run -e CENSUS_API_KEY=your_key unitedsimulation
 ```
 
 ## Project Structure
 
 ```
-geopersona/
+unitedsimulation/
   schema/
     extended_dimensions.json   # 1,305-dim schema (1,290 MatrAIx + 15 geographic)
     extended_dag.json          # 28-edge DAG specification
@@ -108,7 +108,7 @@ geopersona/
 
 ## Key Results (Proof of Concept)
 
-| Metric | GeoPersona | Uniform (MatrAIx) |
+| Metric | UnitedSim | Uniform (MatrAIx) |
 |:---|---:|---:|
 | Mean KL divergence (nats) | 0.0223 | 0.6063 |
 | Chi-squared pass rate | 87.5% | 0.0% |

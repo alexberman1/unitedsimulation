@@ -1,0 +1,124 @@
+{
+  "test": "Non-circular joint cross-validation",
+  "held_out_table": "B19037 (Age of Householder \u00d7 Household Income)",
+  "note": "B19037 was NOT used as input to the sampler - purely held-out",
+  "n_personas_per_bg": 1000,
+  "joint_dimensions": "age_bracket (4 bins) \u00d7 demo_household_income (5 bins) = 20 cells",
+  "age_bins": [
+    "Under 25",
+    "25-44",
+    "45-64",
+    "65+"
+  ],
+  "income_bins": [
+    "<$25k",
+    "$25k-50k",
+    "$50k-100k",
+    "$100k-200k",
+    "$200k+"
+  ],
+  "results": {
+    "manhattan_ues": {
+      "fips": "360610150012",
+      "census_households": 549,
+      "mad": 0.0298,
+      "jensen_shannon": 0.0856,
+      "chi_squared": 810.33,
+      "notable": "45-64x$100k-200k: Census 0.9% vs Gen 7.9% (+7.0pp)"
+    },
+    "south_bronx": {
+      "fips": "360050063015",
+      "census_households": 75,
+      "mad": 0.0504,
+      "jensen_shannon": 0.3157,
+      "chi_squared": 215.68,
+      "notable": "25-44x$50k-100k: Census 40.0% vs Gen 0.0% (-40.0pp)"
+    },
+    "rural_mississippi": {
+      "fips": "281199501001",
+      "census_households": 413,
+      "mad": 0.0315,
+      "jensen_shannon": 0.1158,
+      "chi_squared": 190.19,
+      "notable": "Under 25x<$25k: Census 0.0% vs Gen 9.4% (+9.4pp)"
+    },
+    "sf_mission": {
+      "fips": "060750208012",
+      "census_households": 560,
+      "mad": 0.0426,
+      "jensen_shannon": 0.1611,
+      "chi_squared": 325.1,
+      "notable": "45-64x$50k-100k: Census 21.4% vs Gen 7.7% (-13.8pp)"
+    },
+    "orange_county_ca": {
+      "fips": "060590626148",
+      "census_households": 39,
+      "mad": 0.092,
+      "jensen_shannon": 0.5511,
+      "chi_squared": 809.05,
+      "notable": "Under 25x<$25k: Census 0.0% vs Gen 92.0% (+92.0pp)"
+    },
+    "east_la": {
+      "fips": "060375311013",
+      "census_households": 405,
+      "mad": 0.0502,
+      "jensen_shannon": 0.2143,
+      "chi_squared": 709.52,
+      "notable": "25-44x$100k-200k: Census 8.4% vs Gen 28.1% (+19.7pp)"
+    },
+    "miami_beach": {
+      "fips": "120860044041",
+      "census_households": 275,
+      "mad": 0.0331,
+      "jensen_shannon": 0.1229,
+      "chi_squared": 298.86,
+      "notable": "65+x$25k-50k: Census 11.3% vs Gen 2.6% (-8.7pp)"
+    },
+    "detroit_midtown": {
+      "fips": "261635202001",
+      "census_households": 496,
+      "mad": 0.0367,
+      "jensen_shannon": 0.1435,
+      "chi_squared": 281.54,
+      "notable": "25-44x$200k+: Census 0.0% vs Gen 10.1% (+10.1pp)"
+    },
+    "college_station_tx": {
+      "fips": "480410013034",
+      "census_households": 844,
+      "mad": 0.0256,
+      "jensen_shannon": 0.0968,
+      "chi_squared": 253.35,
+      "notable": "Under 25x$50k-100k: Census 0.0% vs Gen 16.6% (+16.6pp)"
+    },
+    "navajo_nation_az": {
+      "fips": "040019440001",
+      "census_households": 411,
+      "mad": 0.0448,
+      "jensen_shannon": 0.1723,
+      "chi_squared": 1476.91,
+      "notable": "65+x$25k-50k: Census 22.9% vs Gen 1.9% (-21.0pp)"
+    },
+    "seattle_cap_hill": {
+      "fips": "530330066003",
+      "census_households": 623,
+      "mad": 0.0428,
+      "jensen_shannon": 0.1249,
+      "chi_squared": 743.46,
+      "notable": "25-44x$200k+: Census 14.6% vs Gen 41.8% (+27.2pp)"
+    },
+    "iowa_farm": {
+      "fips": "191517802001",
+      "census_households": 601,
+      "mad": 0.0386,
+      "jensen_shannon": 0.1178,
+      "chi_squared": 755.5,
+      "notable": "Under 25x$25k-50k: Census 10.3% vs Gen 2.2% (-8.2pp)"
+    }
+  },
+  "averages": {
+    "mad": 0.0432,
+    "jensen_shannon": 0.1851,
+    "chi_squared": 572.46
+  },
+  "interpretation": "Marginal-only sampling captures individual dimension distributions well but does not model cross-dimensional correlations. The non-circular test honestly reveals this limitation. B19037 was never used as input to the sampler, making this a genuine out-of-sample validation of the Age x Income joint distribution."
+}

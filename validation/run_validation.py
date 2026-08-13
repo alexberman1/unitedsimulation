@@ -5,9 +5,9 @@ Census-conditioned + MatrAIx uniform baseline), generates personas, and
 runs all validation tests.
 
 Usage:
-    python -m geopersona.validation.run_validation
+    python -m unitedsimulation.validation.run_validation
 
-Results are written to /home/claude/geopersona/results/.
+Results are written to /home/claude/unitedsimulation/results/.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import random
 import sys
 import time
 from collections import OrderedDict
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
 # Ensure the package root is importable.
@@ -27,17 +27,17 @@ _PACKAGE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PACKAGE_ROOT not in sys.path:
     sys.path.insert(0, os.path.dirname(_PACKAGE_ROOT))
 
-from geopersona.engine.sampler import GeographicPersonaSamplerWithPriors
-from geopersona.engine.baseline import UniformPersonaSampler
-from geopersona.validation.distribution_fidelity import (
+from unitedsimulation.engine.sampler import GeographicPersonaSamplerWithPriors
+from unitedsimulation.engine.baseline import UniformPersonaSampler
+from unitedsimulation.validation.distribution_fidelity import (
     DistributionFidelityTest,
     format_fidelity_table,
 )
-from geopersona.validation.geographic_coherence import (
+from unitedsimulation.validation.geographic_coherence import (
     GeographicCoherenceTest,
     format_coherence_table,
 )
-from geopersona.validation.comparison_report import (
+from unitedsimulation.validation.comparison_report import (
     generate_report,
     save_report,
     save_results_json,
@@ -50,7 +50,7 @@ from geopersona.validation.comparison_report import (
 
 N_PERSONAS = 500
 SEED = 42
-RESULTS_DIR = os.path.join(os.path.dirname(_PACKAGE_ROOT), "geopersona", "results")
+RESULTS_DIR = os.path.join(os.path.dirname(_PACKAGE_ROOT), "unitedsimulation", "results")
 DATA_DIR = os.path.join(_PACKAGE_ROOT, "data")
 SCHEMA_DIR = os.path.join(_PACKAGE_ROOT, "schema")
 
@@ -624,21 +624,42 @@ def map_block_group_distributions(
 
 def prepare_block_group_data(
     bg_entry: Dict[str, Any],
+    joint_data: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Convert a sample_block_groups.json entry into the format expected
     by GeographicPersonaSamplerWithPriors.generate_persona().
 
-    Returns a dict with keys: "fips", "distributions", "geo_context".
+    Returns a dict with keys: "fips", "distributions", "geo_context",
+    and optionally "joint_tables" for copula-constrained sampling.
+
+    Parameters
+    ----------
+    bg_entry : dict
+        Entry from sample_block_groups.json.
+    joint_data : dict, optional
+        B19037 joint table data for this block group, containing
+        "conditional_income_given_age" mapping.
     """
     fips = bg_entry.get("fips", bg_entry.get("fips_example", "000000000000"))
     raw_dists = bg_entry.get("distributions", {})
     mapped_dists = map_block_group_distributions(raw_dists)
 
-    return {
+    result = {
         "fips": fips,
         "distributions": mapped_dists,
         "geo_context": {},  # No supplementary data in sample set.
     }
+
+    # Add copula constraints from joint tables if available.
+    if joint_data:
+        joint_tables = {}
+        cond = joint_data.get("conditional_income_given_age")
+        if cond:
+            joint_tables["B19037"] = cond
+        if joint_tables:
+            result["joint_tables"] = joint_tables
+
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -749,7 +770,7 @@ def run_validation() -> None:
         fidelity_results[bg_id] = result
 
         s = result.get("summary", {})
-        gs = s.get("geopersona", {})
+        gs = s.get("unitedsimulation", {})
         us = s.get("uniform", {})
         print(
             f"  {bg_id}: KL(Geo)={gs.get('mean_kl', 0):.4f}  "
@@ -784,7 +805,7 @@ def run_validation() -> None:
     )
 
     cs = coherence_results.get("summary", {})
-    geo_cs = cs.get("geopersona", {})
+    geo_cs = cs.get("unitedsimulation", {})
     uni_cs = cs.get("uniform", {})
     print(
         f"  Mean Cramer's V: Geo={geo_cs.get('mean_cramers_v', 0):.4f}  "
@@ -852,9 +873,9 @@ def run_validation() -> None:
     n_tests = 0
     for bg_id, res in fidelity_results.items():
         for r in res.get("per_dimension", []):
-            all_geo_kl.append(r["geopersona"]["kl_divergence"])
+            all_geo_kl.append(r["unitedsimulation"]["kl_divergence"])
             all_uni_kl.append(r["uniform"]["kl_divergence"])
-            if r["geopersona"]["matches_census"]:
+            if r["unitedsimulation"]["matches_census"]:
                 geo_pass_total += 1
             if r["uniform"]["matches_census"]:
                 uni_pass_total += 1

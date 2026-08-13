@@ -62,8 +62,8 @@ def generate_state(
     seed: int,
 ):
     """Generate personas for all block groups in a state."""
-    from geopersona.engine.sampler import GeographicPersonaSampler
-    from geopersona.data.census_provider import CensusDataProvider
+    from unitedsimulation.engine.sampler import GeographicPersonaSampler
+    from unitedsimulation.data.census_provider import CensusDataProvider
     import random
 
     # Filter to this state's block groups

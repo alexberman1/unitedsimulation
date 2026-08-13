@@ -4,9 +4,9 @@ Generates synthetic personas conditioned on Census block-group distributions,
 extending the MatrAIx DAG-based generation framework with geographic priors.
 """
 
-from geopersona.engine.sampler import GeographicPersonaSampler
-from geopersona.engine.baseline import UniformPersonaSampler
-from geopersona.engine.compatibility import validate_persona
+from unitedsimulation.engine.sampler import GeographicPersonaSampler
+from unitedsimulation.engine.baseline import UniformPersonaSampler
+from unitedsimulation.engine.compatibility import validate_persona
 
 __all__ = [
     "GeographicPersonaSampler",

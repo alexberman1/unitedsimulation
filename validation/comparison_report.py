@@ -82,7 +82,7 @@ def _executive_summary(
 
     for bg_id, res in fidelity.items():
         s = res.get("summary", {})
-        gs = s.get("geopersona", {})
+        gs = s.get("unitedsimulation", {})
         us = s.get("uniform", {})
         if gs:
             all_geo_kls.append(gs.get("mean_kl", 0))
@@ -110,7 +110,7 @@ def _executive_summary(
     )
 
     coh_s = coherence.get("summary", {})
-    geo_v = coh_s.get("geopersona", {}).get("mean_cramers_v", 0)
+    geo_v = coh_s.get("unitedsimulation", {}).get("mean_cramers_v", 0)
     uni_v = coh_s.get("uniform", {}).get("mean_cramers_v", 0)
 
     lines = [
@@ -157,7 +157,7 @@ def _fidelity_section(
             if d not in dim_geo:
                 dim_geo[d] = {"kl": [], "tv": [], "jsd": [], "p": [], "match": []}
                 dim_uni[d] = {"kl": [], "tv": [], "jsd": [], "p": [], "match": []}
-            g = r["geopersona"]
+            g = r["unitedsimulation"]
             u = r["uniform"]
             dim_geo[d]["kl"].append(g["kl_divergence"])
             dim_geo[d]["tv"].append(g["total_variation"])
@@ -220,7 +220,7 @@ def _coherence_section(coherence: Dict[str, Any]) -> str:
     )
 
     for r in coherence.get("per_dimension", []):
-        g = r["geopersona"]
+        g = r["unitedsimulation"]
         u = r["uniform"]
         lines.append(
             f"| {r['dimension']} "
@@ -230,7 +230,7 @@ def _coherence_section(coherence: Dict[str, Any]) -> str:
         )
 
     s = coherence.get("summary", {})
-    gs = s.get("geopersona", {})
+    gs = s.get("unitedsimulation", {})
     us = s.get("uniform", {})
     lines.append(
         f"| **MEAN** "
@@ -260,7 +260,7 @@ def _per_block_group_section(
 
     for bg_id, res in sorted(fidelity.items()):
         s = res.get("summary", {})
-        gs = s.get("geopersona", {})
+        gs = s.get("unitedsimulation", {})
         us = s.get("uniform", {})
         n_dims = s.get("n_dimensions_tested", 0)
         geo_pass = gs.get("dims_matching_census", 0)
@@ -327,9 +327,9 @@ def _key_findings(
 
     for bg_id, res in fidelity.items():
         for r in res.get("per_dimension", []):
-            all_geo_kl.append(r["geopersona"]["kl_divergence"])
+            all_geo_kl.append(r["unitedsimulation"]["kl_divergence"])
             all_uni_kl.append(r["uniform"]["kl_divergence"])
-            if r["geopersona"]["matches_census"]:
+            if r["unitedsimulation"]["matches_census"]:
                 geo_pass += 1
             if r["uniform"]["matches_census"]:
                 uni_pass += 1
@@ -342,7 +342,7 @@ def _key_findings(
     uni_mean_kl = _mean(all_uni_kl)
 
     coh_s = coherence.get("summary", {})
-    geo_v = coh_s.get("geopersona", {}).get("mean_cramers_v", 0)
+    geo_v = coh_s.get("unitedsimulation", {}).get("mean_cramers_v", 0)
     uni_v = coh_s.get("uniform", {}).get("mean_cramers_v", 0)
 
     kl_ratio = uni_mean_kl / max(geo_mean_kl, 1e-12)
